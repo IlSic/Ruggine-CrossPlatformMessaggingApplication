@@ -21,15 +21,22 @@ class ChatRepository {
 
   /// Load all the chats given the user
   Future<void> loadChatsForUser(String userId) async {
-    final chatsData = await ApiService.getChatsForUser(userId);
-    _chats = chatsData;
+    //final chatsData = await ApiService.getChatsForUser(userId);
+    //_chats = chatsData;
+    _chats = [
+      Chat(id: "1", name: "Chat with Ugo Tognazzi", type: "p", creationDate: DateTime.now()),
+      Chat(id: "1", name: "El Gruppo de dios", type: "g", creationDate: DateTime.now()),
+      Chat(id: "1", name: "Chat with Mancuso Calro", type: "p", creationDate: DateTime.now()),
+    ];
   }
 
-  /// Create a new chat
-  Future<Chat> createChat(Chat chat) async {
-    final newChat = await ApiService.createChat(chat);
-    _chats.add(newChat);
-    return newChat;
+  /// Create a new chat --> Input users id
+  /// Da rivedere --> Si potrebbe creare tutta la chat a lato backend inviando solamente lista di ids e nome chat??
+  /// TODO
+  Future<Chat?> createChat(List<String> ids) async {
+    // final newChat = await ApiService.createChat(chat);
+    // _chats.add(newChat);
+    return null;
   }
 
   // --- MESSAGE ---

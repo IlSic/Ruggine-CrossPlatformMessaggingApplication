@@ -77,11 +77,13 @@ class User {
 // Class for chat (could be private or a group chat)
 class Chat {
   final String id;
+  final String name;
   final String type;
   final DateTime creationDate;
 
   Chat({
     required this.id,
+    required this.name,
     required this.type,
     required this.creationDate,
   });
@@ -89,6 +91,7 @@ class Chat {
   factory Chat.fromJson(Map<String, dynamic> json) {
     return Chat(
       id: json['id'],
+      name: json['name'],
       type: json['type'],
       creationDate: DateTime.parse(json['creation_date']),
     );
@@ -96,6 +99,7 @@ class Chat {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'name': name,
     'type': type,
     'creation_date': creationDate.toIso8601String(),
   };

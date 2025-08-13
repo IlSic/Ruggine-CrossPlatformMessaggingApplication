@@ -1,4 +1,5 @@
 mod routes;
+mod db;
 
 use actix_web::{web, App, HttpResponse, HttpServer, Responder};
 use actix_web::web::scope;

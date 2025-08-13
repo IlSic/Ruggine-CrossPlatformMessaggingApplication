@@ -12,11 +12,41 @@ class HomeViewModel extends ChangeNotifier {
   List<Chat> _chats = []; // getting all the chats from the repo
   List<Chat> get chats => _chats;
 
-  HomeViewModel(this._repo);
+  // Map to handle all the last messages of the chats, given ids
+  Map<String, Message> _lastMessages = {};
 
+  // Callback to get the last message of the chat, given chatId
+  Message? getLastMessageForChat(String chatId) => _lastMessages[chatId];
+
+  HomeViewModel(this._repo) {
+    _repo.addListener(_onRepoUpdated);
+  }
+
+  // Load the user's chats with the last message received
   Future<void> loadChats(String userId) async {
     await _repo.loadChatsForUser(userId);
     _chats = _repo.chats;
+
+    // Retrieve last message for each chat
+    for (var chat in _chats) {
+      final messages = _repo.getMessagesForChat(chat.id);
+      if (messages.isNotEmpty) {
+        _lastMessages[chat.id] = messages.last;
+      }
+    }
+    await _repo.connectToAllChats();
+    notifyListeners();
+  }
+
+  // Callback definition for the update of the chats with the last message
+  void _onRepoUpdated() {
+    // Update last messages every time something is received
+    for (var chat in _chats) {
+      final messages = _repo.getMessagesForChat(chat.id);
+      if (messages.isNotEmpty) {
+        _lastMessages[chat.id] = messages.last;
+      }
+    }
     notifyListeners();
   }
 }
@@ -115,7 +145,10 @@ class _HomePageState extends State<HomePage> {
                         // Parent is the scroll handler
                         itemCount: chats.length,
                         itemBuilder: (context, index) {
+
                           final chat = chats[index];
+                          final lastMessage = homeVM.getLastMessageForChat(chat.id);
+                          final hasNewMessage = lastMessage != null;
 
                           return Container(
                             margin: const EdgeInsets.symmetric(vertical: 8),
@@ -134,15 +167,21 @@ class _HomePageState extends State<HomePage> {
                             child: ListTile(
                               leading: const CircleAvatar(
                                 backgroundColor: Colors.blueGrey,
-                                child: Icon(
-                                  Icons.chat_bubble_outline,
-                                  color: Colors.white,
-                                ),
+                                child: Icon(Icons.chat_bubble_outline, color: Colors.white),
                               ),
                               title: Text(chat.name ?? "Unnamed Chat"),
-                              //subtitle: Text("ID: ${chat.id}"), //Fix this
+                              subtitle: lastMessage != null
+                                  ? Text(
+                                '${lastMessage.senderId}: ${lastMessage.content}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                                  : const Text("No messages yet."),
+                              trailing: hasNewMessage
+                                  ? const Icon(Icons.circle, color: Colors.red, size: 12)
+                                  : null,
                               onTap: () {
-                                // TODO: Navigate to ChatPage or perform action
+                                // Navigazione alla chat
                               },
                             ),
                           );

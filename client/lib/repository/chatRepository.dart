@@ -1,21 +1,70 @@
 // Ruggine by G60
 
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
 import '../services/api.dart';
 import '../models/models.dart';
+import '../services/webSocket.dart';
 
 // BUSINESS LOGIC:
-class ChatRepository {
+class ChatRepository extends ChangeNotifier{
 
   List<Chat> _chats = [];
   List<Message> _messages = [];
   List<User> _users = [];
   List<Invitation> _invitations = [];
 
+  // Map of messages given chat ids
+  final Map<String, List<Message>> _chatMessages = {};
+
+  // --- WEB SERVER SOCKET FEATURES ---
+  // Reference to the web socket service
+  final WebSocketService _wsService;
+  ChatRepository(this._wsService) {
+    _wsService.onMessage = _onMessageReceived;
+  }
+
+  // Connect to all chats
+  Future<void> connectToAllChats() async {
+    for (var chat in _chats) {
+      _chatMessages[chat.id] = [];
+      _wsService.connectToChat(chat.id);
+    }
+  }
+
+  // Callback to handle all the messages arrived in the channel stream
+  // It updates the _chatMessages
+  void _onMessageReceived(String chatId, dynamic raw) {
+    try {
+      final data = jsonDecode(raw);
+      final message = Message.fromJson(data);  //TODO Add checkers
+      _chatMessages[chatId]?.add(message);
+      _messages.add(message); // OPTIONAL (CHECK)
+      notifyListeners();
+    } catch (e) {
+      print("Error in parsing the received message $chatId: $e");
+    }
+  }
+
+  void sendMessage(Message message) {
+    _wsService.sendMessage(message.chatId, jsonEncode(message.toJson()));
+    _chatMessages[message.chatId]?.add(message);
+    _messages.add(message); // OPTIONAL (CHECK)
+  }
+  // ---------------------------------
+
   // --- GETTERS (readonly copies) ---
   List<Chat> get chats => List.unmodifiable(_chats);
   List<Message> get messages => List.unmodifiable(_messages);
   List<User> get users => List.unmodifiable(_users);
   List<Invitation> get invitations => List.unmodifiable(_invitations);
+
+  // Expose all the messages given a specific chat id
+  List<Message> getMessagesForChat(String chatId) {
+    return List.unmodifiable(_chatMessages[chatId] ?? []);
+  }
 
   // --- CHAT ---
 
@@ -50,13 +99,6 @@ class ChatRepository {
   /// Add a new message to the local data structure of messages (using web socket) //TODO
   void addMessage(Message message) {
     _messages.add(message);
-  }
-
-  /// Send a message to a server (using web socket) //TODO
-  Future<Message> sendMessage(Message message) async {
-    final sentMsg = await ApiService.sendMessage(message);
-    _messages.add(sentMsg);
-    return sentMsg;
   }
 
   // --- USER ---

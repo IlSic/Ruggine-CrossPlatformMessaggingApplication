@@ -1,42 +1,50 @@
-import 'package:client/repository/chatRepository.dart';
+import 'package:client/services/webSocket.dart';
 import 'package:client/view/loginViewModel.dart';
 import 'package:flutter/material.dart';
-
 import 'package:provider/provider.dart';
 
-import 'view/chatViewModel.dart';
 import 'view/homeViewModel.dart';
-import 'models/models.dart';
+import 'repository/chatRepository.dart';
 
 void main() {
-  runApp(
-    MultiProvider(
-      providers: [
-        Provider<ChatRepository>(
-          create: (_) => ChatRepository(),  //Creation of an istance of the ChatRepository
-        ),
-        ChangeNotifierProvider<HomeViewModel>(  //Injecting the ChatRepository in the respective viewModel
-          create: (context) => HomeViewModel(
-            Provider.of<ChatRepository>(context, listen: false),
-          ),
-        ),
-      ],
-      child: const MyApp(),
-    ),
-  );
+  runApp(const RuggineApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class RuggineApp extends StatelessWidget {
+  const RuggineApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Ruggine Application',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+    return MultiProvider(
+      providers: [
+        // 1. WebSocketService - Singleton con callback impostata dal ChatRepository
+        Provider<WebSocketService>(
+          create: (_) => WebSocketService(onMessage: (chatId, msg) {}),
+        ),
+
+        // 2. ChatRepository - dipende da WebSocketService
+        ChangeNotifierProvider<ChatRepository>(
+          create: (context) {
+            final wsService = Provider.of<WebSocketService>(context, listen: false);
+            return ChatRepository(wsService);
+          },
+        ),
+
+        // 3. HomeViewModel - dipende dal ChatRepository
+        ChangeNotifierProvider<HomeViewModel>(
+          create: (context) {
+            final repo = Provider.of<ChatRepository>(context, listen: false);
+            return HomeViewModel(repo);
+          },
+        ),
+      ],
+      child: MaterialApp(
+        title: 'Ruggine Application',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        ),
+        home: const LoginScreen(),
       ),
-      home: const LoginScreen(),
     );
   }
 }

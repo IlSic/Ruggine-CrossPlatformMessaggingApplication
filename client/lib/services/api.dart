@@ -69,13 +69,6 @@ class ApiService {
     return _getList('chats/$chatId/messages', (json) => Message.fromJson(json));
   }
 
-  static Future<Message> sendMessage(Message message) {
-    return _post(
-      'messages',
-      message.toJson(),
-          (json) => Message.fromJson(json),
-    );
-  }
 
   // --- USERS ---
 

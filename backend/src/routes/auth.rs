@@ -1,3 +1,4 @@
+use actix_session::Session;
 use serde::Deserialize;
 use actix_web::{post, web, HttpResponse, Responder};
 use actix_web::web::Json;
@@ -10,10 +11,25 @@ pub struct LoginRequest {
 
 
 #[post("/login")]
-async fn login(form: web::Json<LoginRequest>) -> impl Responder {
-    // logica per l'autenticazione (auth_service)
+async fn login(
+    form: Json<LoginRequest>,
+    session: Session,
+) -> impl Responder {
+    // TODO: verifica le credenziali nel DB
+    // fake verifica
+    if form.username == "Sandro" && form.password == "cumanandro123" {
+        session.insert("user", &form.username).unwrap();
+        HttpResponse::Ok().body(format!("Ciao {}, login effettuato!", form.username))
+    } else {
+        HttpResponse::Unauthorized().body("Credenziali non valide")
+    }
 
-    // response con body per provare la route, quando ci sarà il servizio di autenticazione
-    // dovrà invece restituire un token
-    HttpResponse::Ok().body(format!("Ciao {}, login effettuato!", form.username))
 }
+
+pub fn config(cfg: &mut web::ServiceConfig) {
+    cfg.service(
+        web::scope("/auth")
+            .service(login)
+    );
+}
+

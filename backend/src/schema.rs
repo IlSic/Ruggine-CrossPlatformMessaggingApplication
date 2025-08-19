@@ -3,7 +3,7 @@
 diesel::table! {
     chats (id) {
         id -> Nullable<Integer>,
-        name -> Nullable<Text>,
+        name -> Text,
         chat_type -> Text,
         created_at -> Nullable<Timestamp>,
     }
@@ -12,9 +12,10 @@ diesel::table! {
 diesel::table! {
     invites (id) {
         id -> Nullable<Integer>,
-        id_chat -> Integer,
-        creator -> Integer,
-        receiver -> Integer,
+        id_chat -> Nullable<Integer>,
+        creator -> Nullable<Integer>,
+        receiver -> Nullable<Integer>,
+        pending -> Bool,
         created_at -> Nullable<Timestamp>,
     }
 }
@@ -22,10 +23,10 @@ diesel::table! {
 diesel::table! {
     messages (id) {
         id -> Nullable<Integer>,
-        id_chat -> Integer,
+        id_chat -> Nullable<Integer>,
         created_at -> Nullable<Timestamp>,
         text -> Text,
-        sender -> Integer,
+        sender -> Nullable<Integer>,
     }
 }
 
@@ -35,12 +36,12 @@ diesel::table! {
         username -> Text,
         name -> Text,
         surname -> Text,
+        password -> Text,
         age -> Nullable<Integer>,
     }
 }
 
 diesel::joinable!(invites -> chats (id_chat));
-diesel::joinable!(invites -> users (creator));
 diesel::joinable!(messages -> chats (id_chat));
 diesel::joinable!(messages -> users (sender));
 

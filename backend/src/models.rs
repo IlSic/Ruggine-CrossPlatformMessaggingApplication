@@ -1,71 +1,88 @@
+use chrono::NaiveDateTime;
 use diesel::prelude::*;
 use super::schema::{users, chats, messages, invites};
-use chrono::NaiveDateTime as Timestamp;
 
-#[derive(Insertable)]
+#[derive(Insertable, Queryable, Selectable)]
 #[diesel(table_name = users)]
-pub struct NewUser<'a> {
-    pub username: &'a str,
-    pub name: &'a str,
-    pub surname: &'a str,
-}
-
-#[derive(Insertable)]
-#[diesel(table_name = chats)]
-pub struct NewChat<'a> {
-    pub name: &'a str,
-    pub chat_type: &'a str,
-}
-
-#[derive(Insertable)]
-#[diesel(table_name = messages)]
-pub struct NewMessage<'a> {
-    pub id_chat: &'a i32,
-    pub text: &'a str,
-    pub sender: &'a i32,
-}
-#[derive(Insertable)]
-#[diesel(table_name = invites)]
-pub struct NewInvite<'a> {
-    pub id_chat: &'a i32,
-    pub creator: &'a i32,
-    pub receiver: &'a i32,
-}
-#[derive(Queryable)]
-#[diesel(table_name = users)]
-pub struct User {
-    pub id: i32,
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct NewUser {
     pub username: String,
     pub name: String,
     pub surname: String,
+    pub password: String,
+}
+
+#[derive(Insertable, Queryable, Selectable)]
+#[diesel(table_name = chats)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct NewChat {
+    pub name: String,
+    pub chat_type: String,
+}
+
+#[derive(Insertable, Queryable, Selectable)]
+#[diesel(table_name = messages)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct NewMessage {
+    pub id_chat: Option<i32>,
+    pub text: String,
+    pub sender: Option<i32>,
+}
+#[derive(Insertable, Queryable, Selectable)]
+#[diesel(table_name = invites)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct NewInvite {
+    pub id_chat: Option<i32>,
+    pub creator: Option<i32>,
+    pub receiver: Option<i32>,
+}
+
+
+#[derive(Queryable, Insertable, Selectable, Debug)]
+#[diesel(table_name = chats)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct Chat {
+    pub id: Option<i32>,
+    pub name: String,
+    pub chat_type: String,
+    pub created_at: Option<NaiveDateTime>,
+}
+
+#[derive(Queryable, Insertable, Selectable, Debug)]
+#[diesel(table_name = invites)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct Invite {
+    pub id: Option<i32>,
+    pub id_chat: Option<i32>,
+    pub creator: Option<i32>,
+    pub receiver: Option<i32>,
+    pub pending: bool,
+    pub created_at: Option<NaiveDateTime>,
+}
+
+#[derive(Queryable, Insertable, Selectable, Debug)]
+#[diesel(table_name = messages)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct Message {
+    pub id: Option<i32>,
+    pub id_chat: Option<i32>,
+    pub created_at: Option<NaiveDateTime>,
+    pub text: String,
+    pub sender: Option<i32>,
+}
+#[derive(Debug, Queryable, Insertable, Selectable)]
+#[diesel(table_name = users)]
+#[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+pub struct User {
+    pub id: Option<i32>,
+    pub username: String,
+    pub name: String,
+    pub surname: String,
+    pub password: String,
     pub age: Option<i32>,
 }
 
-#[derive(Queryable)]
-#[diesel(table_name = chats)]
-pub struct Chat {
-    pub id: i32,
-    pub name: Option<String>,
-    pub chat_type: String,
-    pub created_at: Timestamp,
-}
 
-#[derive(Queryable)]
-#[diesel(table_name = messages)]
-pub struct Message {
-    pub id: i32,
-    pub id_chat: i32,
-    pub created_at: Timestamp,
-    pub text: String,
-    pub sender: i32,
-}
 
-#[derive(Queryable)]
-#[diesel(table_name = invites)]
-pub struct Invite {
-    pub id: i32,
-    pub id_chat: i32,
-    pub creator: i32,
-    pub receiver: i32,
-    pub created_at: Timestamp,
-}
+
+

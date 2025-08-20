@@ -14,11 +14,11 @@ pub fn push_user(conn: &mut SqliteConnection, user: NewUser) -> QueryResult<usiz
         .execute(conn)
 }
 pub fn initiate_group_chat(conn: &mut SqliteConnection, host: User, first_members: Vec<User>, title: String ) -> QueryResult<Chat> {
-    let ret = create_group_chat(conn, title.clone())?;
+    let ret = create_group_chat(conn, host.id.unwrap(), title.clone())?;
     println!("{:?}", ret);
     let chat = get_chat_by_name(conn, title.clone());
     let id_chat = chat?.id;
-    
+
     for member in first_members {
         let invite = create_invite(conn,NewInvite{
             id_chat,
@@ -28,24 +28,31 @@ pub fn initiate_group_chat(conn: &mut SqliteConnection, host: User, first_member
     }
     get_chat_by_name(conn, title)
 }
-pub fn initiate_private_chat(conn: &mut SqliteConnection, from: User, to: User ) -> QueryResult<usize> {
+pub fn initiate_private_chat(conn: &mut SqliteConnection, from: User, to: User ) -> QueryResult<Chat> {
     let other = to.username;
     //nomino la chat come l'user a cui la sto indirizzando, in questo modo non posso inizializzare
     //più chat private con lo stesso user (deve essere unique)
-    let ret = create_private_chat(conn, other.clone())?;
+    let ret = create_private_chat(conn, other.clone(), from.id.unwrap())?;
     println!("Created private chat: {}", ret);
-    let chat = get_chat_by_name(conn, other.clone())?;
+    let chat = get_chat_by_name(conn, other.clone());
     let invite = create_invite(conn, NewInvite{
-        id_chat: chat.id,
+        id_chat: chat?.id,
         creator: from.id,
         receiver: to.id,
     });
-    accept_invite(conn, invite?)
+    accept_invite(conn, invite?)?;
+    get_chat_by_name(conn, other)
 }
 
 pub fn get_user_by_username(conn: &mut SqliteConnection, uname: String) -> QueryResult<User> {
     users::table
         .filter(users::username.eq(uname))
+        .first(conn)
+}
+
+pub fn get_user_by_id(conn: &mut SqliteConnection, id: i32) -> QueryResult<User> {
+    users::table
+        .filter(users::id.eq(id))
         .first(conn)
 }
 

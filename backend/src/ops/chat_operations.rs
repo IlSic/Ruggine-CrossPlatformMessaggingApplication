@@ -4,12 +4,13 @@ use crate::models::{Chat, Invite, NewChat, User};    // ✅ model import
 
 
 
-pub fn create_group_chat(conn: &mut SqliteConnection, title: String) -> QueryResult<usize> {
+pub fn create_group_chat(conn: &mut SqliteConnection, creator_id: i32 ,title: String) -> QueryResult<usize> {
     use crate::schema::chats;
 
     let new_chat = NewChat {
         name: title,
         chat_type: "group".to_string(),
+        creator: Some(creator_id),
     };
 
     diesel::insert_into(chats::table)
@@ -17,27 +18,7 @@ pub fn create_group_chat(conn: &mut SqliteConnection, title: String) -> QueryRes
         .execute(conn)
 }
 
-pub fn create_private_chat(conn: &mut SqliteConnection, title: String) -> QueryResult<usize> {
-
-    let new_chat = NewChat {
-        name: title.to_string(),
-        chat_type: "private".to_string(),
-    };
-
-    diesel::insert_into(chats::table)
-        .values(&new_chat)
-        .execute(conn)
-}
-
-pub fn get_chat_by_name(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
-    chats::table
-        .filter(chats::name.eq(uname))
-        .first(conn)
-}
-
-//discards the pending chats
 pub fn get_chats_for_user(conn: &mut SqliteConnection, user_id_val: i32) -> QueryResult<Vec<Chat>> {
-
     chats::table
         .filter(
             chats::id.eq_any(
@@ -54,6 +35,30 @@ pub fn get_chats_for_user(conn: &mut SqliteConnection, user_id_val: i32) -> Quer
         .load::<Chat>(conn)
 }
 
+pub fn create_private_chat(conn: &mut SqliteConnection, title: String, creator_id: i32) -> QueryResult<usize> {
+
+    let new_chat = NewChat {
+        name: title.to_string(),
+        chat_type: "private".to_string(),
+        creator: Some(creator_id),
+    };
+
+    diesel::insert_into(chats::table)
+        .values(&new_chat)
+        .execute(conn)
+}
+
+pub fn get_chat_by_name(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
+    chats::table
+        .filter(chats::name.eq(uname))
+        .first(conn)
+}
+
+pub fn get_chat_by_id(conn: &mut SqliteConnection, id: i32) -> QueryResult<Chat> {
+    chats::table
+        .filter(chats::id.eq(id))
+        .first(conn)
+}
 
 pub fn delete_chat(){
     todo!()

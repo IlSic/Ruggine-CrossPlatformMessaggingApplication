@@ -4,6 +4,7 @@ diesel::table! {
     chats (id) {
         id -> Nullable<Integer>,
         name -> Text,
+        creator -> Nullable<Integer>,
         chat_type -> Text,
         created_at -> Nullable<Timestamp>,
     }
@@ -15,7 +16,7 @@ diesel::table! {
         id_chat -> Nullable<Integer>,
         creator -> Nullable<Integer>,
         receiver -> Nullable<Integer>,
-        pending -> Bool,
+        pending -> Nullable<Bool>,
         created_at -> Nullable<Timestamp>,
     }
 }

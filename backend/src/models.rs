@@ -1,5 +1,6 @@
 use chrono::NaiveDateTime;
 use diesel::prelude::*;
+use crate::schema::chats::creator;
 use super::schema::{users, chats, messages, invites};
 
 #[derive(Insertable, Queryable, Selectable)]
@@ -17,6 +18,7 @@ pub struct NewUser {
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct NewChat {
     pub name: String,
+    pub creator: Option<i32>,
     pub chat_type: String,
 }
 
@@ -44,11 +46,12 @@ pub struct NewInvite {
 pub struct Chat {
     pub id: Option<i32>,
     pub name: String,
+    pub creator: Option<i32>,
     pub chat_type: String,
     pub created_at: Option<NaiveDateTime>,
 }
 
-#[derive(Queryable, Insertable, Selectable, Debug)]
+#[derive(Queryable, Selectable, Debug)]
 #[diesel(table_name = invites)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Invite {
@@ -56,7 +59,7 @@ pub struct Invite {
     pub id_chat: Option<i32>,
     pub creator: Option<i32>,
     pub receiver: Option<i32>,
-    pub pending: bool,
+    pub pending: Option<bool>,
     pub created_at: Option<NaiveDateTime>,
 }
 

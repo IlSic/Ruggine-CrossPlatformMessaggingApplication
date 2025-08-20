@@ -12,3 +12,4 @@ diesel = { version = "2.2.12", features = ["sqlite", "chrono"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenv = "0.15"
 libsqlite3-sys = { version = "0.35", features = ["bundled"] }
+thiserror = "2.0.16"

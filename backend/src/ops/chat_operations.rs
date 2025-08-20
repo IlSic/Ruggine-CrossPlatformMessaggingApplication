@@ -17,7 +17,7 @@ pub fn create_group_chat(conn: &mut SqliteConnection, title: String) -> QueryRes
         .execute(conn)
 }
 
-pub fn create_private_chat(conn: &mut SqliteConnection, title: &str) -> QueryResult<usize> {
+pub fn create_private_chat(conn: &mut SqliteConnection, title: String) -> QueryResult<usize> {
 
     let new_chat = NewChat {
         name: title.to_string(),
@@ -29,7 +29,7 @@ pub fn create_private_chat(conn: &mut SqliteConnection, title: &str) -> QueryRes
         .execute(conn)
 }
 
-pub fn get_chat_by_username(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
+pub fn get_chat_by_name(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
     chats::table
         .filter(chats::name.eq(uname))
         .first(conn)
@@ -38,17 +38,20 @@ pub fn get_chat_by_username(conn: &mut SqliteConnection, uname: String) -> Query
 //discards the pending chats
 pub fn get_chats_for_user(conn: &mut SqliteConnection, user_id_val: i32) -> QueryResult<Vec<Chat>> {
 
-    let chats = chats::table
+    chats::table
         .filter(
             chats::id.eq_any(
                 invites::table
                     .select(invites::id_chat)
-                    .filter(invites::receiver.eq(user_id_val))
-                    .filter(invites::pending.eq(true))
+                    .filter(
+                        invites::receiver
+                            .eq(user_id_val)
+                            .and(invites::pending.eq(false))
+                            .or(invites::creator.eq(user_id_val))
+                    )
             )
         )
-        .load::<Chat>(conn);
-    chats
+        .load::<Chat>(conn)
 }
 
 

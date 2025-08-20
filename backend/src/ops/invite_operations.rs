@@ -5,10 +5,17 @@ use crate::schema::invites::receiver;
 // ✅ model import
 
 
-pub fn create_invite(conn: &mut SqliteConnection, invite: NewInvite) -> QueryResult<usize> {
+pub fn create_invite(conn: &mut SqliteConnection, invite: NewInvite) -> QueryResult<Invite> {
+    
+
     diesel::insert_into(invites::table)
-        .values(invite)
-        .execute(conn)
+        .values(&invite)
+        .execute(conn)?;
+
+    // Then fetch the last inserted row
+    invites::table
+        .order(invites::id.desc())
+        .first::<Invite>(conn)
 }
 
 pub fn accept_invite(conn: &mut SqliteConnection, invite: Invite) -> QueryResult<usize> {

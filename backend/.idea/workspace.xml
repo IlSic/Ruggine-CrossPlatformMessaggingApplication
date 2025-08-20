@@ -11,20 +11,14 @@
     </cargoProject>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0e15c00c-d3b7-4f96-8b2c-9fe23eb8611d" name="Changes" comment="&quot;database implementation and functions&quot;">
-      <change afterPath="$PROJECT_DIR$/.idea/.name" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/sqldialects.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
+    <list default="true" id="0e15c00c-d3b7-4f96-8b2c-9fe23eb8611d" name="Changes" comment="&quot;semi final database implementation and functions&quot;">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/87bbce69-0cbe-4fdb-826a-a26ba5391341.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/87bbce69-0cbe-4fdb-826a-a26ba5391341.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dbapp.sqlite" beforeDir="false" afterPath="$PROJECT_DIR$/dbapp.sqlite" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/2025-08-09-191210_users/up.sql" beforeDir="false" afterPath="$PROJECT_DIR$/migrations/2025-08-09-191210_users/up.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/2025-08-09-191216_chats/up.sql" beforeDir="false" afterPath="$PROJECT_DIR$/migrations/2025-08-09-191216_chats/up.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/2025-08-09-191227_invites/up.sql" beforeDir="false" afterPath="$PROJECT_DIR$/migrations/2025-08-09-191227_invites/up.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/2025-08-09-191233_messages/up.sql" beforeDir="false" afterPath="$PROJECT_DIR$/migrations/2025-08-09-191233_messages/up.sql" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/models.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/schema.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/schema.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ops/chat_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/chat_operations.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ops/invite_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/invite_operations.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ops/user_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/user_operations.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -136,7 +130,7 @@
       <workItem from="1754944476182" duration="18075000" />
       <workItem from="1755176531515" duration="5153000" />
       <workItem from="1755539941896" duration="1651000" />
-      <workItem from="1755544202117" duration="12995000" />
+      <workItem from="1755544202117" duration="20298000" />
     </task>
     <task id="LOCAL-00001" summary="changes">
       <option name="closed" value="true" />
@@ -186,6 +180,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="changes" />
     <MESSAGE value="&quot;database implementation and functions&quot;" />
-    <option name="LAST_COMMIT_MESSAGE" value="&quot;database implementation and functions&quot;" />
+    <MESSAGE value="&quot;semi final database implementation and functions&quot;" />
+    <option name="LAST_COMMIT_MESSAGE" value="&quot;semi final database implementation and functions&quot;" />
   </component>
 </project>

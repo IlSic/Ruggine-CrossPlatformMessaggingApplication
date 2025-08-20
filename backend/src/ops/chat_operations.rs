@@ -48,6 +48,19 @@ pub fn create_private_chat(conn: &mut SqliteConnection, title: String, creator_i
         .execute(conn)
 }
 
+pub fn get_chat_members(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<User>> {
+    let mut participants: Vec<User> = users::table
+        .inner_join(invites::table.on(invites::receiver.eq(users::id)))
+        .filter(invites::id_chat.eq(chat_id))
+        .filter(invites::pending.eq(false))
+        .select(users::all_columns)
+        .load(conn)?;
+    let mut creator = get_chat_members(conn, chat_id)?;
+    participants.append(&mut creator);
+
+    Ok(participants)
+}
+
 pub fn get_chat_by_name(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
     chats::table
         .filter(chats::name.eq(uname))

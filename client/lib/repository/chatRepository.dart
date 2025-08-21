@@ -92,7 +92,7 @@ class ChatRepository extends ChangeNotifier{
 
   /// Load all the messages of a specified chat
   Future<void> loadMessagesForChat(String chatId) async {
-    final messagesData = await ApiService.getMessages(chatId);
+    final messagesData = await ApiService.loadMessagesForChat(chatId);
     _messages = messagesData;
   }
 
@@ -120,7 +120,7 @@ class ChatRepository extends ChangeNotifier{
 
   /// Load all the invitations to a specific chat (given the Id)
   Future<void> loadInvitationsForChat(String chatId) async {
-    final invitesData = await ApiService.getInvitations(chatId);
+    final invitesData = await ApiService.getInvitationsForUser(chatId);
     _invitations = invitesData;
   }
 

@@ -46,15 +46,16 @@ class ApiService {
 
   // --- CHAT ---
 
-  // TODO
-  // ESEMPIO CON GET ALL CHATS
-
   // METODI DA IMPLEMENTARE:
-  // getChatsForUser, createChat, loadMessagesForChat, sendMessage, getUsers, getInvitations, createInvitation
+  // sendMessage, createInvitation
+
+  // GET all the chats of the logged user
   static Future<List<Chat>> getChatsForUser(String userId) {
-    return _getList('users/$userId/chats', (json) => Chat.fromJson(json));
+    return _getList('chats', (json) => Chat.fromJson(json));
   }
 
+  // POST a new chat to the backend database
+  // TODO --> Vedi API
   static Future<Chat> createChat(Chat chat) {
     return _post(
       'chats',
@@ -65,23 +66,27 @@ class ApiService {
 
   // --- MESSAGES ---
 
-  static Future<List<Message>> getMessages(String chatId) {
-    return _getList('chats/$chatId/messages', (json) => Message.fromJson(json));
+  // GET all the messages of a specific chat
+  static Future<List<Message>> loadMessagesForChat(String chatId) {
+    return _getList('$chatId/messages', (json) => Message.fromJson(json));
   }
-
 
   // --- USERS ---
 
+  // GET all the users of the db
   static Future<List<User>> getUsers() {
     return _getList('users', (json) => User.fromJson(json));
   }
 
   // --- INVITATIONS ---
 
-  static Future<List<Invitation>> getInvitations(String chatId) {
-    return _getList('chats/$chatId/invitations', (json) => Invitation.fromJson(json));
+  // GET all the invitations for the logged user
+  static Future<List<Invitation>> getInvitationsForUser(String userId) {
+    return _getList('invitations', (json) => Invitation.fromJson(json));
   }
 
+  // POST a new invitation for a user
+  //TODO --> Vedi API
   static Future<Invitation> createInvitation(Invitation invitation) {
     return _post(
       'invitations',

@@ -16,9 +16,6 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
     // TODO: implementare l'autenticazione
     let user_id = 1; // HARD CODED
 
-    // let mut conn = pool
-    //     .get()
-    //     .map_err(|_| actix_web::error::ErrorInternalServerError("Db connection error"))?;
 
     let mut conn = match pool.get() {
         Ok(c) => c,
@@ -105,7 +102,7 @@ async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web
     Ok(HttpResponse::Ok().finish())
 }
 
-// POST /chats/group
+
 
 
 // GET /chats/{chat_id}/messages

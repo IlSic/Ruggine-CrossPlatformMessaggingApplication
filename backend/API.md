@@ -8,7 +8,7 @@ Dipende molto da come volete gestire l'autenticazione lato backend, non so se es
 
 ### 🔸 __Get user's chats__
 
-URL:  `/chats(/user_id)`
+URL:  `/api/chats`
 
 HTTP Method: GET
 
@@ -21,20 +21,23 @@ Response:
   [
     {
       "id": 1,
-      "chat_id": ".. "
-      "Metti chat features qui"
+      "id_chat": 1,
+      "creator": 2,
+      "receiver": 1,
+      "pending": true,
+      "created_at":"2025-08-22T20:15:01" 
     },
   ]
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
 
-### 🔸 __Get user's invitations__
+### 🔸 __Get user's pending invites__
 
-URL:  `/invitations(/user_id)`
+URL:  `/api/invites`
 
 HTTP Method: GET
 
-Description: Retrieve all the invitations for the logged user
+Description: Retrieve all the pending invites received by the logged user
 
 Response: 
 - `200 Ok` - returns the JSON object:
@@ -52,7 +55,7 @@ Response:
 
 ## Chat creation screen ##
 
-URL:  `/users`
+URL:  `/api/users`
 
 HTTP Method: GET
 
@@ -75,7 +78,7 @@ Response:
 
 ### 🔸 __Create a new chat__
 
-URL: `/chat/new`
+URL: `/api/chats/new`
 
 HTTP Method: POST.
 
@@ -115,11 +118,12 @@ Response:
 
 ### 🔸 __Get past messages of the chat__
 
-URL:  `/chat_id/messages`
+URL:  `/api/chats/{chat_id}/messages`
 
 HTTP Method: GET
 
-Description: Retrieve all the past (x?) messages for the specified chat
+CONTROLLARE SE METTERE UN ALTRO PARAMETRO NEL PATH PER AGGIUNGERE LA QUANTITà DI MESSAGGI DA RICEVERE
+Description: Retrieve x messages for the chat identified by `chat_id`
 
 Response: 
 - `200 Ok` - returns the JSON object:
@@ -134,13 +138,13 @@ Response:
   ``` 
 - `503 Impossibl
 
-### 🔸 __Create a new chat__
+### 🔸 __Send an invitation for an existing group chat__
 
-URL: `/invitation/id_chat/new`
+URL: `/api/invites/{chat_id}/new`
 
 HTTP Method: POST.
 
-Description: Create a new invitation for a user to join a specified chat
+Description: Create a new invitation for a user to join the group chat identified by `chat_id`
 
 Request body:
 ```json

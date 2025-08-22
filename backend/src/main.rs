@@ -22,7 +22,7 @@ use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_ch
 use crate::ops::invite_operations::create_invite;
 use crate::ops::user_operations::{get_user_by_username, push_user};
 
-use crate::routes::{auth, chats, users};
+use crate::routes::{auth, chats, users, invites};
 use r2d2_sqlite::SqliteConnectionManager;
 use env_logger;
 use log::LevelFilter;
@@ -51,6 +51,7 @@ async fn main() -> std::io::Result<()> {
                     // .configure(auth::config)
                     .configure(chats::config)
                     // .configure(users::config)
+                    .configure(invites::config)
             )
     })
         .bind(("127.0.0.1", 8080))?

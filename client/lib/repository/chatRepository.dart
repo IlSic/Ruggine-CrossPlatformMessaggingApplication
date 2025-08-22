@@ -17,7 +17,7 @@ class ChatRepository extends ChangeNotifier{
   List<Invitation> _invitations = [];
 
   // Map of messages given chat ids
-  final Map<String, List<Message>> _chatMessages = {};
+  final Map<int, List<Message>> _chatMessages = {};
 
   // --- WEB SERVER SOCKET FEATURES ---
   // Reference to the web socket service
@@ -36,7 +36,7 @@ class ChatRepository extends ChangeNotifier{
 
   // Callback to handle all the messages arrived in the channel stream
   // It updates the _chatMessages
-  void _onMessageReceived(String chatId, dynamic raw) {
+  void _onMessageReceived(int chatId, dynamic raw) {
     try {
       final data = jsonDecode(raw);
       final message = Message.fromJson(data);  //TODO Add checkers
@@ -62,22 +62,23 @@ class ChatRepository extends ChangeNotifier{
   List<Invitation> get invitations => List.unmodifiable(_invitations);
 
   // Expose all the messages given a specific chat id
-  List<Message> getMessagesForChat(String chatId) {
+  List<Message> getMessagesForChat(int chatId) {
     return List.unmodifiable(_chatMessages[chatId] ?? []);
   }
 
   // --- CHAT ---
 
   /// Load all the chats given the user
-  Future<void> loadChatsForUser(String userId) async {
-    //final chatsData = await ApiService.getChatsForUser(userId);
-    //_chats = chatsData;
-    _chats = [
-      Chat(id: "1", name: "Chat with Ugo Tognazzi", type: "p", creationDate: DateTime.now()),
-      Chat(id: "1", name: "El Gruppo de dios", type: "g", creationDate: DateTime.now()),
-      Chat(id: "1", name: "Chat with Mancuso Calro", type: "p", creationDate: DateTime.now()),
-    ];
+  Future<void> loadChatsForUser(int userId) async {
+    final chatsData = await ApiService.getChatsForUser(userId);
+    _chats = chatsData;
   }
+
+  Future<void> loadInvitationsForUser(int userId) async {
+    final invitationsData = await ApiService.getInvitationsForUser(userId);
+    _invitations = invitationsData;
+  }
+
 
   /// Create a new chat --> Input users id
   /// Da rivedere --> Si potrebbe creare tutta la chat a lato backend inviando solamente lista di ids e nome chat??
@@ -119,7 +120,7 @@ class ChatRepository extends ChangeNotifier{
   // --- INVITATION ---
 
   /// Load all the invitations to a specific chat (given the Id)
-  Future<void> loadInvitationsForChat(String chatId) async {
+  Future<void> loadInvitationsForChat(int chatId) async {
     final invitesData = await ApiService.getInvitationsForUser(chatId);
     _invitations = invitesData;
   }
@@ -129,6 +130,22 @@ class ChatRepository extends ChangeNotifier{
     final inv = await ApiService.createInvitation(invitation);
     _invitations.add(inv);
     return inv;
+  }
+
+  /// Accept an invitation
+  Future<void> acceptInvitation(int id) async {
+    await ApiService.acceptInvitation(id);
+
+    // Local removal of the invitation from the list
+    //_invitations.removeWhere((inv) => inv.id == id);
+  }
+
+  /// Refuse an invitation
+  Future<void> declineInvitation(int id) async {
+    await ApiService.declineInvitation(id);
+
+    // Local removal of the invitation from the list
+    //_invitations.removeWhere((inv) => inv.id == id);
   }
 
   // --- UTILS ---

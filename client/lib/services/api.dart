@@ -7,7 +7,7 @@ import 'package:client/models/models.dart';
 
 // Business logic to handle API calls
 class ApiService {
-  static const String baseUrl = 'http://your.api.server/api'; //TODO
+  static const String baseUrl = 'http://127.0.0.1:8080/api';  //http://10.0.2.2:8080/ per emulatore android
 
   // Helper for GET calls
   static Future<List<T>> _getList<T>(
@@ -50,7 +50,7 @@ class ApiService {
   // sendMessage, createInvitation
 
   // GET all the chats of the logged user
-  static Future<List<Chat>> getChatsForUser(String userId) {
+  static Future<List<Chat>> getChatsForUser(int userId) {
     return _getList('chats', (json) => Chat.fromJson(json));
   }
 
@@ -81,8 +81,18 @@ class ApiService {
   // --- INVITATIONS ---
 
   // GET all the invitations for the logged user
-  static Future<List<Invitation>> getInvitationsForUser(String userId) {
-    return _getList('invitations', (json) => Invitation.fromJson(json));
+  static Future<List<Invitation>> getInvitationsForUser(int userId) {
+    return _getList('invites', (json) => Invitation.fromJson(json));
+  }
+
+  //TODO --> ADD ROUTE TO ACCEPT INVITATION AND REFUSE (PATCH? PUT?)
+
+  static Future<void> acceptInvitation(int id) async {
+    //await http.post(Uri.parse('$baseUrl/invitations/$id/accept'));
+  }
+
+  static Future<void> declineInvitation(int id) async {
+    //await http.post(Uri.parse('$baseUrl/invitations/$id/decline'));
   }
 
   // POST a new invitation for a user

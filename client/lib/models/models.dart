@@ -76,14 +76,16 @@ class User {
 // **************************************************************************
 // Class for chat (could be private or a group chat)
 class Chat {
-  final String id;
+  final int id;
   final String name;
+  final int creator;
   final String type;
   final DateTime creationDate;
 
   Chat({
     required this.id,
     required this.name,
+    required this.creator,
     required this.type,
     required this.creationDate,
   });
@@ -92,16 +94,18 @@ class Chat {
     return Chat(
       id: json['id'],
       name: json['name'],
-      type: json['type'],
-      creationDate: DateTime.parse(json['creation_date']),
+      creator: json['creator'],
+      type: json['chat_type'],
+      creationDate: DateTime.parse(json['created_at']),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'type': type,
-    'creation_date': creationDate.toIso8601String(),
+    'creator': creator,
+    'chat_type': type,
+    'created_at': creationDate.toIso8601String(),
   };
 }
 
@@ -109,8 +113,8 @@ class Chat {
 // Class for invitation
 class Invitation {
   final int id;
-  final String chatId;
-  final String creatorId;
+  final int chatId;
+  final int creatorId;
   final DateTime timestamp;
 
   Invitation({
@@ -125,7 +129,7 @@ class Invitation {
       id: json['id'],
       chatId: json['id_chat'],
       creatorId: json['creator'],
-      timestamp: DateTime.parse(json['timestamp']),
+      timestamp: DateTime.parse(json['created_at']),
     );
   }
 
@@ -133,7 +137,7 @@ class Invitation {
     'id': id,
     'id_chat': chatId,
     'creator': creatorId,
-    'timestamp': timestamp.toIso8601String(),
+    'created_at': timestamp.toIso8601String(),
   };
 }
 

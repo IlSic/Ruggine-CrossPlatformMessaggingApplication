@@ -80,13 +80,10 @@ class ChatRepository extends ChangeNotifier{
   }
 
 
-  /// Create a new chat --> Input users id
-  /// Da rivedere --> Si potrebbe creare tutta la chat a lato backend inviando solamente lista di ids e nome chat??
-  /// TODO
-  Future<Chat?> createChat(List<String> ids) async {
-    // final newChat = await ApiService.createChat(chat);
-    // _chats.add(newChat);
-    return null;
+  /// Create a new chat --> Input users id and boolean to distinguish between group chat or not
+  Future<Chat?> createChat(String name, List<int> ids, bool isGroup) async {
+    final newChat = await ApiService.createChat(name, ids, isGroup);
+    return newChat;  // id of the newly created chat
   }
 
   // --- MESSAGE ---
@@ -110,10 +107,10 @@ class ChatRepository extends ChangeNotifier{
     //_users = usersData;
     // Mock data to test
     _users = [
-      User(id: "1", username: "Corrosco", name: "Canna", surname: "Trinchieri", age: 22),
-      User(id: "2", username: "Manano", name: "Alberto", surname: "Nuzzaci", age: 22),
-      User(id: "3", username: "FromHere", name: "Simone", surname: "Carraio", age: 22),
-      User(id: "4", username: "CCCCC", name: "Ternco", surname: "FENOLo", age: 22),
+      User(id: 1, username: "Corrosco", name: "Canna", surname: "Trinchieri", age: 22),
+      User(id: 2, username: "Manano", name: "Alberto", surname: "Nuzzaci", age: 22),
+      User(id: 3, username: "FromHere", name: "Simone", surname: "Carraio", age: 22),
+      User(id: 4, username: "CCCCC", name: "Ternco", surname: "FENOLo", age: 22),
     ];
   }
 

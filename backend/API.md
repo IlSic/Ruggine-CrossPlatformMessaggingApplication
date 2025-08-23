@@ -21,11 +21,10 @@ Response:
   [
     {
       "id": 1,
-      "id_chat": 1,
-      "creator": 2,
-      "receiver": 1,
-      "pending": true,
-      "created_at":"2025-08-22T20:15:01" 
+      "name": "Daje Roma Dajer",
+      "creator": 1,
+      "chat_type": "group",
+      "created_at": "2025-08-22T08:41:29"
     },
   ]
   ``` 
@@ -45,9 +44,12 @@ Response:
   ```json
   [
     {
-      "id": 1,
-      "invitation_id": ".. "
-      "Metti invitation features qui"
+      "id": 4,
+      "id_chat": 3,
+      "creator": 2,
+      "receiver": 1,
+      "pending": true,
+      "created_at": "2025-08-22T20:15:01"
     },
   ]
   ``` 
@@ -82,14 +84,16 @@ URL: `/api/chats/new`
 
 HTTP Method: POST.
 
-Description: Add a new chat to the database, specifying the users of the chat and the features of the chat. It returns the newwly created chat, if there are no violations
+Description: Add a new chat to the database, specifying the users of the chat and the features of the chat. It returns the newwly created chat, if there are no violations.
+
+**NOTE:** If the is_group is 0, then the name field will be "null". This means that we have a private chat and the name of the chat will be provided by the backend by using ids.
 
 Request body:
 ```json
 {
   "name": "Daje Roma Dajer",
   "is_group": 1,
-  "user_ids": ["3", "7", "12", "15"],
+  "user_ids": [3, 7, 12, 15],
 }
 ```
 Response: 

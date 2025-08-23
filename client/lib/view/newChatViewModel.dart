@@ -1,6 +1,6 @@
 
 import 'package:client/repository/chatRepository.dart';
-import 'package:client/view/chatViewModel.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,8 +12,11 @@ class NewChatViewModel extends ChangeNotifier {
   List<User> _allUsers = []; // get all users
   List<User> get allUsers => _allUsers;
 
-  final Set<String> _selectedUserIds = {}; // users id
-  Set<String> get selectedUserIds => _selectedUserIds;
+  final Set<int> _selectedUserIds = {}; // users id
+  Set<int> get selectedUserIds => _selectedUserIds;
+
+  String _groupName = '';  // name of the new group
+  String get groupName => _groupName;
 
   NewChatViewModel(this._repo) {
     _loadUsers();
@@ -25,7 +28,7 @@ class NewChatViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleUserSelection(String userId) {
+  void toggleUserSelection(int userId) {
     if (_selectedUserIds.contains(userId)) {
       _selectedUserIds.remove(userId);
     } else {
@@ -34,17 +37,25 @@ class NewChatViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateGroupName(String name) {
+    _groupName = name;
+    notifyListeners();
+  }
+
   Future<void> createChat() async {
     if (_selectedUserIds.isEmpty) return;
 
-    /* TODO
     if (_selectedUserIds.length == 1) {
-      await _repo.createOneToOneChat(_selectedUserIds.first);
-    } else {
-      await _repo.createGroupChat(_selectedUserIds.toList());
+      await _repo.createChat("null", _selectedUserIds.toList(), false);  // Chat is private
+    } else if (_selectedUserIds.length >= 2) {
+      if (_groupName.trim().isEmpty) {
+        throw Exception("Group name cannot be empty");
+      }
+      await _repo.createChat(_groupName.trim(), _selectedUserIds.toList(), true);
     }
-     */
-    await _repo.createChat(_selectedUserIds.toList());
+    _selectedUserIds.clear();
+    _groupName = '';
+    notifyListeners();
   }
 }
 
@@ -123,14 +134,41 @@ class NewChatPage extends StatelessWidget {
                           },
                         ),
                       ),
+
+                      // Field to enter the name of the group chat
+                      if (vm.selectedUserIds.length >= 2) ...[
+                        const SizedBox(height: 24),
+                        TextField(
+                          onChanged: vm.updateGroupName,
+                          decoration: InputDecoration(
+                            labelText: "Group Name",
+                            border: OutlineInputBorder(),
+                            errorText: vm.groupName.trim().isEmpty ? "Required" : null,
+                          ),
+                        ),
+                      ],
+
+                      // Button to create the new chat
                       const SizedBox(height: 32),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () async {
-                            await vm.createChat();
-                            if (context.mounted) {
-                              Navigator.pop(context);
+                          onPressed: () async {  // We need to check if the user entered the name of the group chat, if it's a group chat
+                            if (vm.selectedUserIds.length >= 2 && vm.groupName.trim().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("Group name cannot be empty")),
+                              );
+                              return;
+                            }
+                            try {
+                              await vm.createChat();
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                              }
+                            } catch (e) { // Generic error
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text("Error: ${e.toString()}")),
+                              );
                             }
                           },
                           style: ElevatedButton.styleFrom(

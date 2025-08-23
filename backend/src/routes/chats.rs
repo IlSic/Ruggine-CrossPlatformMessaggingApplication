@@ -9,9 +9,10 @@ use crate::dto::chat::CreateChatRequest;
 use crate::models::{NewChat, NewInvite};
 use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name};
 use crate::ops::invite_operations::create_invite;
+use crate::ops::message_operations::get_last_x_messages;
 use crate::ops::user_operations::{get_user_by_id, initiate_group_chat, initiate_private_chat};
 
-// GET /chats
+// GET /api/chats
 async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<HttpResponse, Error> {
     // TODO: implementare l'autenticazione
     let user_id = 1; // HARD CODED
@@ -48,7 +49,9 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
 
 
 }
-// POST /chats/new
+
+
+// POST /api/chats/new
 async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web::Json<CreateChatRequest>) -> Result<HttpResponse, Error> {
 
     // TODO: implementare l'autenticazione
@@ -105,27 +108,48 @@ async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web
 
 
 
-// GET /chats/{chat_id}/messages
-// async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<i32>, _session: Session) -> Result<HttpResponse, Error> {
-//
-//     // TODO: implementare l'autenticazione
-//     let user_id = 1; // HARD CODED
-//
-//     let mut conn = match pool.get() {
-//         Ok(c) => c,
-//         Err(e) => {
-//             println!("Errore ottenendo connessione dal pool: {:?}", e);
-//             return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
-//         }
-//     };
-//
-//     match
-//
-// }
+// GET /api/chats/{chat_id}/messages/{num_messages}
+async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>, _session: Session) -> Result<HttpResponse, Error> {
+
+    // TODO: implementare l'autenticazione
+    let user_id = 1; // HARD CODED
+
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            println!("Errore ottenendo connessione dal pool: {:?}", e);
+            return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
+        }
+    };
+
+    let (chat_id, num_messages) = path.into_inner();
+
+    let messages_list = web::block(move || {
+        get_last_x_messages(&mut conn, chat_id, num_messages)
+    }).await;
+
+    match messages_list {
+        Ok(result) => match result {
+            Ok(messages) => Ok(HttpResponse::Ok().json(messages)),
+            Err(e) => {
+                println!("Errore da get_last_x_messages: {:?}", e);
+                Err(actix_web::error::ErrorInternalServerError("Errore nella query"))
+            }
+        },
+        Err(e) => {
+            println!("Errore da web::block: {:?}", e);
+            Err(actix_web::error::ErrorInternalServerError("Errore interno async"))
+        }
+    }
 
 
 
-// GET /chats/{chat_id}/invites
+
+}
+
+
+
+// GET /api/chats/{chat_id}/invites
 // async fn get_chat_invites(pool: web::Data<DbPool>, path: web::Path<i32>, _session: Session) -> Result<HttpResponse, Error> {
 //
 //     let chat_id = path.into_inner();
@@ -154,7 +178,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
         web::scope("/chats")
             .service(web::resource("").route(web::get().to(list_user_chats)))
             .service(web::resource("/new").route(web::post().to(create_new_chat)))
-            // .service(web::resource("/{chat_id}/messages").route(web::get().to(get_chat_messages)))
+            .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
             // .service(web::resource("/{chat_id}/invites").route(web::get().to(get_chat_invites)))
             // .service(web::resource("/{chat_id}/ws
             // .service(chat_websocket) // da implementare

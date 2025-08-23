@@ -3,6 +3,7 @@ use actix_web::{web, HttpResponse, Error};
 use crate::db::DbPool;
 use crate::ops::invite_operations::get_pending_invites_for_user;
 
+// GET /api/invites
 async fn list_users_pending_invites(pool: web::Data<DbPool>, session: Session) -> Result<HttpResponse, Error> {
     // TODO: implementare l'autenticazione
     let user_id = 1; // HARD CODED

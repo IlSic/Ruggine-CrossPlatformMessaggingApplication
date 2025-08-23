@@ -5,6 +5,7 @@ use crate::ops::chat_operations::get_chat_by_id;
 use crate::ops::user_operations::get_user_by_id;
 use thiserror::Error;
 use diesel::result::QueryResult;
+use crate::dto::invites::InviteWithChatName;
 
 #[derive(Debug, Error)]
 pub enum InviteError {
@@ -44,11 +45,39 @@ pub fn get_invite_from_id(conn: &mut SqliteConnection, invite_id: i32) -> QueryR
         .first::<Invite>(conn)
 }
 
-pub fn get_pending_invites_for_user(conn: &mut SqliteConnection, user_id: i32) -> QueryResult<Vec<Invite>> {
-    invites::table
+// pub fn get_pending_invites_for_user(conn: &mut SqliteConnection, user_id: i32) -> QueryResult<Vec<Invite>> {
+//     invites::table
+//         .filter(invites::receiver.eq(user_id))
+//         .filter(invites::pending.eq(true))
+//         .load::<Invite>(conn)
+// }
+
+pub fn get_pending_invites_for_user(
+    conn: &mut SqliteConnection,
+    user_id: i32,
+) -> QueryResult<Vec<InviteWithChatName>> {
+    let results = invites::table
+        .inner_join(chats::table.on(invites::id_chat.eq(chats::id)))
         .filter(invites::receiver.eq(user_id))
         .filter(invites::pending.eq(true))
-        .load::<Invite>(conn)
+        .select((Invite::as_select(), chats::name))
+        .load::<(Invite, String)>(conn)?;
+
+    // Mapping alla struct serializzabile
+    let invites_with_name = results
+        .into_iter()
+        .map(|(invite, chat_name)| InviteWithChatName {
+            id: invite.id,
+            id_chat: invite.id_chat,
+            creator: invite.creator,
+            receiver: invite.receiver,
+            pending: invite.pending,
+            created_at: invite.created_at,
+            chat_name,
+        })
+        .collect();
+
+    Ok(invites_with_name)
 }
 
 pub fn decline_invite(conn: &mut SqliteConnection, invite_id: i32) -> QueryResult<usize> {

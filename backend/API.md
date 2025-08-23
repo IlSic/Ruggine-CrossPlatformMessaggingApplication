@@ -49,8 +49,10 @@ Response:
       "creator": 2,
       "receiver": 1,
       "pending": true,
-      "created_at": "2025-08-22T20:15:01"
+      "created_at": "2025-08-22T20:15:01",
+      "chat_name":  "chat3",
     },
+  ...
   ]
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
@@ -122,12 +124,12 @@ Response:
 
 ### 🔸 __Get past messages of the chat__
 
-URL:  `/api/chats/{chat_id}/messages`
+URL:  `/api/chats/{chat_id}/messages/{num_messages}`
 
 HTTP Method: GET
 
-CONTROLLARE SE METTERE UN ALTRO PARAMETRO NEL PATH PER AGGIUNGERE LA QUANTITà DI MESSAGGI DA RICEVERE
-Description: Retrieve x messages for the chat identified by `chat_id`
+
+Description: Retrieve the last `num_messages` messages for the chat identified by `chat_id`
 
 Response: 
 - `200 Ok` - returns the JSON object:
@@ -135,12 +137,16 @@ Response:
   ```json
   [
     {
-      "Qui scrivi tu in base al db e funzioni dao cosa mi mandi"
-      "Indicativamente mi serve lista ordinata di messaggi per data con nome di chi ha mandato"
+      "id":3,
+      "id_chat":3,
+      "created_at":"2025-08-23T13:37:32",
+      "text":"Ciao",
+      "sender":1
     },
+    ...
   ]
   ``` 
-- `503 Impossibl
+- `500 Internal Server Error` - DB error
 
 ### 🔸 __Send an invitation for an existing group chat__
 

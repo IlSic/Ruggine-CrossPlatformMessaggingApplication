@@ -12,29 +12,55 @@ class HomeViewModel extends ChangeNotifier {
   List<Chat> _chats = []; // getting all the chats from the repo
   List<Chat> get chats => _chats;
 
-  // Map to handle all the last messages of the chats, given ids
-  Map<String, Message> _lastMessages = {};
+  List<Invitation> _invitations = [];
+  List<Invitation> get invitations => _invitations;
+
+  // Map to handle all the last messages of the chats, given chat ids
+  Map<int, Message> _lastMessages = {};
 
   // Callback to get the last message of the chat, given chatId
-  Message? getLastMessageForChat(String chatId) => _lastMessages[chatId];
+  Message? getLastMessageForChat(int chatId) => _lastMessages[chatId];
 
   HomeViewModel(this._repo) {
     _repo.addListener(_onRepoUpdated);
   }
 
-  // Load the user's chats with the last message received
-  Future<void> loadChats(String userId) async {
-    await _repo.loadChatsForUser(userId);
-    _chats = _repo.chats;
+  // Load user's invitations and chats with last message received
+  Future<void> loadChats(int userId) async {
+    await _repo.loadInvitationsForUser(userId);  // load invitations
+    _invitations = List<Invitation>.from(_repo.invitations);
 
-    // Retrieve last message for each chat
+    await _repo.loadChatsForUser(userId); // load chats
+    _chats = List<Chat>.from(_repo.chats);
+
     for (var chat in _chats) {
       final messages = _repo.getMessagesForChat(chat.id);
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
+
     await _repo.connectToAllChats();
+    notifyListeners();
+  }
+
+  // Logic to send to notify the server that the invitation is accepted
+  // We render the GUI before getting the answer back from the server --> reactive GUI but lack of security
+  Future<void> acceptInvitation(Invitation invitation) async {
+    //await _repo.acceptInvitation(invitation.id);
+
+    _invitations.removeWhere((inv) => inv.id == invitation.id);
+
+    // Load again the screen with the updated chats and invitations
+    await loadChats(1); //TODO --> HARDCODED USER
+    notifyListeners();
+  }
+
+  // Logic to send to notify the server that the invitation is refused
+  // Again, we render the GUI before getting the answer back from the server --> reactive GUI but lack of security
+  Future<void> declineInvitation(Invitation invitation) async {
+    //await _repo.declineInvitation(invitation.id);
+    _invitations.removeWhere((inv) => inv.id == invitation.id);
     notifyListeners();
   }
 
@@ -64,7 +90,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final homeVM = Provider.of<HomeViewModel>(context, listen: false);
-      homeVM.loadChats("1"); // <-- change the hardcoded ID TODO
+      homeVM.loadChats(1); // <-- change the hardcoded ID TODO
     });
   }
 
@@ -96,6 +122,55 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
+                      // Show invitations (if existent)
+                      if (homeVM.invitations.isNotEmpty) ...[
+                        const Text(
+                          "Invitations:",
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 12),
+
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: homeVM.invitations.length,
+                          itemBuilder: (context, index) {
+                            final invitation = homeVM.invitations[index];
+                            return Container(
+                              margin: const EdgeInsets.symmetric(vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.yellow[50],
+                                border: Border.all(color: Colors.orangeAccent),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: ListTile(
+                                leading: const Icon(Icons.mail_outline, color: Colors.orange),
+                                title: Text(invitation.chatId.toString() ?? "Unnamed Chat"),  //TODO --> Recupera nome della chat dal chatId
+                                subtitle: const Text("You’ve been invited to join this chat."),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.check, color: Colors.green),
+                                      onPressed: () {
+                                        homeVM.acceptInvitation(invitation);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.close, color: Colors.red),
+                                      onPressed: () {
+                                        homeVM.declineInvitation(invitation);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                      ],
 
                       // Title
                       const Text(

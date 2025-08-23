@@ -1,3 +1,4 @@
 pub mod auth;
-mod users;
-mod chats;
+pub mod users;
+pub mod chats;
+pub mod invites;

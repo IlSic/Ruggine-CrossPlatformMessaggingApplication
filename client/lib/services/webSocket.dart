@@ -4,20 +4,20 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/status.dart' as status;
 
 // Callback to handle all the messages arrived in the channel stream
-typedef OnMessageCallback = void Function(String chatId, dynamic message);
+typedef OnMessageCallback = void Function(int chatId, dynamic message);
 
 // Service to handle the web socket stream
 // Used by ChatRepository to provide to UI the user information's regarding the open chats
 class WebSocketService {
 
   // List of all the channels
-  final Map<String, WebSocketChannel> _channels = {};
+  final Map<int, WebSocketChannel> _channels = {};
   late OnMessageCallback onMessage;
 
   WebSocketService({required this.onMessage});
 
   // Function to connect to a specific chat, given his id
-  void connectToChat(String chatId) {
+  void connectToChat(int chatId) {
     if (_channels.containsKey(chatId)) return;
 
     final channel = WebSocketChannel.connect(

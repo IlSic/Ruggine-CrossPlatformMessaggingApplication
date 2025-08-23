@@ -1,0 +1,47 @@
+use actix_session::Session;
+use actix_web::{web, HttpResponse, Error};
+use crate::db::DbPool;
+use crate::ops::invite_operations::get_pending_invites_for_user;
+
+async fn list_users_pending_invites(pool: web::Data<DbPool>, session: Session) -> Result<HttpResponse, Error> {
+    // TODO: implementare l'autenticazione
+    let user_id = 1; // HARD CODED
+
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            println!("Errore ottenendo connessione dal pool: {:?}", e);
+            return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
+        }
+    };
+    
+    let invites_list = web::block(move || {
+        get_pending_invites_for_user(&mut conn, user_id)
+    }).await;
+
+    // TODO: migliorare gestione errori
+
+    match invites_list {
+        Ok(result) => match result {
+            Ok(invites) => Ok(HttpResponse::Ok().json(invites)),
+            Err(e) => {
+                println!("Errore da get_pending_invites_for_user: {:?}", e);
+                Err(actix_web::error::ErrorInternalServerError("Errore nella query"))
+            }
+        },
+        Err(e) => {
+            println!("Errore da web::block: {:?}", e);
+            Err(actix_web::error::ErrorInternalServerError("Errore interno async"))
+        }
+    }
+    
+    
+}
+
+
+pub fn config(cfg: &mut web::ServiceConfig) {
+    cfg.service(
+        web::scope("/invites")
+            .service(web::resource("").route(web::get().to(list_users_pending_invites)))
+    );
+}

@@ -2,8 +2,11 @@ use chrono::NaiveDateTime;
 use diesel::prelude::*;
 use crate::schema::chats::creator;
 use super::schema::{users, chats, messages, invites};
+use serde::{Serialize, Deserialize};
+use chrono::NaiveDateTime as Timestamp;
 
-#[derive(Insertable, Queryable, Selectable)]
+
+#[derive(Insertable, Queryable, Selectable, Deserialize)]
 #[diesel(table_name = users)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct NewUser {
@@ -13,7 +16,7 @@ pub struct NewUser {
     pub password: String,
 }
 
-#[derive(Insertable, Queryable, Selectable)]
+#[derive(Insertable, Queryable, Selectable, Deserialize)]
 #[diesel(table_name = chats)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct NewChat {
@@ -22,7 +25,7 @@ pub struct NewChat {
     pub chat_type: String,
 }
 
-#[derive(Insertable, Queryable, Selectable)]
+#[derive(Insertable, Queryable, Selectable, Deserialize)]
 #[diesel(table_name = messages)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct NewMessage {
@@ -40,7 +43,7 @@ pub struct NewInvite {
 }
 
 
-#[derive(Queryable, Insertable, Selectable, Debug)]
+#[derive(Queryable, Insertable, Selectable, Debug, Serialize)]
 #[diesel(table_name = chats)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Chat {
@@ -51,7 +54,7 @@ pub struct Chat {
     pub created_at: Option<NaiveDateTime>,
 }
 
-#[derive(Queryable, Selectable, Debug)]
+#[derive(Queryable, Selectable, Debug, Serialize)]
 #[diesel(table_name = invites)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Invite {
@@ -63,7 +66,7 @@ pub struct Invite {
     pub created_at: Option<NaiveDateTime>,
 }
 
-#[derive(Queryable, Insertable, Selectable, Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Queryable, Insertable, Selectable, Debug, Clone, PartialEq, Eq, Hash, Serialize)]
 #[diesel(table_name = messages)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Message {
@@ -73,7 +76,7 @@ pub struct Message {
     pub text: String,
     pub sender: Option<i32>,
 }
-#[derive(Debug, Queryable, Insertable, Selectable)]
+#[derive(Debug, Queryable, Insertable, Selectable, Serialize)]
 #[diesel(table_name = users)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct User {

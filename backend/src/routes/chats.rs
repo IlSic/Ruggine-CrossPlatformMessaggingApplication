@@ -65,7 +65,7 @@ async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web
     let creator = get_user_by_id(&mut conn, user_id).unwrap();
     let members_ids = payload.user_ids.clone();
 
-    if payload.is_group { // using the same endpoint for group and private chat
+    if payload.is_group == 1 { // using the same endpoint for group and private chat
         let mut members = vec![];
         for i in 0..members_ids.len() {
             match get_user_by_id(&mut conn, members_ids[i]) {

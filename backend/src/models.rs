@@ -63,7 +63,7 @@ pub struct Invite {
     pub created_at: Option<NaiveDateTime>,
 }
 
-#[derive(Queryable, Insertable, Selectable, Debug)]
+#[derive(Queryable, Insertable, Selectable, Debug, Clone, PartialEq, Eq, Hash)]
 #[diesel(table_name = messages)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Message {

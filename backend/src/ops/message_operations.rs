@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use diesel::prelude::*;
 use diesel::sql_query;
 
@@ -19,7 +20,24 @@ pub fn get_messages_from_chat(conn: &mut SqliteConnection, chat_id: i32) -> Quer
         .filter(messages::id_chat.eq(chat_id))
         .load::<Message>(conn)
 }
+pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) -> QueryResult<Vec<Message>> {
+    messages::table
+        .filter(messages::id_chat.eq(chat_id))
+        .order(messages::created_at.desc())
+        .limit(x)
+        .load::<Message>(conn)
+}
 
+pub fn merge_messages(old: Vec<Message>, new: Vec<Message>) -> Vec<Message> {
+    let mut set: HashSet<Message> = old.into_iter().collect();
+    set.extend(new.into_iter());
+
+    let mut merged: Vec<Message> = set.into_iter().collect();
+
+    merged.sort_by_key(|m| m.created_at);
+
+    merged
+}
 pub fn delete_message(){
     todo!()
 }

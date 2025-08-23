@@ -8,6 +8,10 @@ use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_ch
 use crate::ops::invite_operations::{accept_invite, create_invite};
 use crate::schema::users;
 
+pub fn get_all_users(conn: &mut SqliteConnection) -> QueryResult<Vec<User>> {
+    users::table.load(conn)
+}
+
 pub fn push_user(conn: &mut SqliteConnection, user: NewUser) -> QueryResult<usize> {
     diesel::insert_into(users::table)
         .values(&user)

@@ -13,8 +13,9 @@
   <component name="ChangeListManager">
     <list default="true" id="0e15c00c-d3b7-4f96-8b2c-9fe23eb8611d" name="Changes" comment="&quot;semi final database implementation and functions&quot;">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/ops/chat_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/chat_operations.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/models.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/ops/message_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/message_operations.rs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/ops/user_operations.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/ops/user_operations.rs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -126,7 +127,7 @@
       <workItem from="1754944476182" duration="18075000" />
       <workItem from="1755176531515" duration="5153000" />
       <workItem from="1755539941896" duration="1651000" />
-      <workItem from="1755544202117" duration="27424000" />
+      <workItem from="1755544202117" duration="30221000" />
     </task>
     <task id="LOCAL-00001" summary="changes">
       <option name="closed" value="true" />

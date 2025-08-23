@@ -50,7 +50,7 @@ async fn main() -> std::io::Result<()> {
                 web::scope("/api")
                     // .configure(auth::config)
                     .configure(chats::config)
-                    // .configure(users::config)
+                    .configure(users::config)
                     .configure(invites::config)
             )
     })

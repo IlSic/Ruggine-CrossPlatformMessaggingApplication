@@ -37,7 +37,7 @@ class WebSocketService {
   }
 
   // Send a new message to the corresponding chat id channel
-  void sendMessage(String chatId, String message) {
+  void sendMessage(int chatId, String message) {
     final channel = _channels[chatId];
     if (channel != null) {
       print("Sending message to $chatId: $message"); // Remove this log?

@@ -74,7 +74,7 @@ class ApiService {
   // --- MESSAGES ---
 
   // GET all the messages of a specific chat
-  static Future<List<Message>> loadMessagesForChat(String chatId) {
+  static Future<List<Message>> loadMessagesForChat(int chatId) {
     return _getList('$chatId/messages', (json) => Message.fromJson(json));
   }
 

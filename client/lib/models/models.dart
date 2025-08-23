@@ -4,9 +4,9 @@
 // **************************************************************************
 // Class for message
 class Message {
-  final String id;
-  final String chatId;
-  final String senderId;
+  final int id;
+  final int chatId;
+  final int senderId;
   final DateTime timestamp;
   final String content;
 

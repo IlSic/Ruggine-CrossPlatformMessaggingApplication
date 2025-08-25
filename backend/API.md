@@ -155,14 +155,14 @@ Response:
       "id_chat":3,
       "created_at":"2025-08-23T13:37:32",
       "text":"Ciao",
-      "sender_username":"ilsic"
+      "username":"ilsic"
     },
         {
       "id":4,
       "id_chat":3,
       "created_at":"2025-08-23T13:37:32",
       "text":"Ciao a te!",
-      "sender_username":"daddarev"
+      "username":"daddarev"
     }
     ...
   ]

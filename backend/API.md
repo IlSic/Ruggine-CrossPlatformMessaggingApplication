@@ -171,7 +171,7 @@ Response:
 
 ### 🔸 __Send an invitation for an existing group chat__
 
-URL: `/api/invites/{chat_id}/new`
+URL: `/api/chats/{chat_id}/invites`
 
 HTTP Method: POST.
 
@@ -180,10 +180,7 @@ Description: Create a new invitation for a user to join the group chat identifie
 Request body:
 ```json
 {
-  "chat_id": "",
-  "sender_user": "Pippo Baudo (pace all'anima sua)",
-  "user": "Pippo Franco",
-  "timestamp": "2025-08-23T13:37:32",
+  "receiver_ids": [2, 3, 4]
 }
 ```
 Response: 

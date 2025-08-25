@@ -24,7 +24,8 @@ Response:
       "name": "Daje Roma Dajer",
       "creator": 1,
       "chat_type": "group",
-      "created_at": "2025-08-22T08:41:29"
+      "created_at": "2025-08-22T08:41:29",
+      "last_message": "Oggetto messaggio con nome del mittente, contenuto e timestamp"
     },
   ]
   ``` 
@@ -57,7 +58,30 @@ Response:
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
 
+### 🔸 __Accept/refuse an invite__
+
+URL:  `/api/{invite_id}`
+
+HTTP Method: PUT
+
+Description: Accept or refuse a pending invite (true or false)
+
+Request body: 
+
+  ```json
+  {
+    "status": 0
+  }
+  ```
+
+Response: 
+
+- `204 Ok` - Success:
+- `503 Impossible to retrieve open assignments` - Server error
+
 ## Chat creation screen ##
+
+### 🔸 __Get all the users__
 
 URL:  `/api/users`
 
@@ -71,11 +95,14 @@ Response:
   ```json
   [
     {
-      "user_id": 1,
-      "name": "Carlo",
-      "surname": "Cazzon"
-      "Metti gli altri dettagli sull'utente qui"
+      "id": 1,
+      "username": "daddarev",
+      "name": "Davide",
+      "surname": "Reverberi",
+      "password": "sidonnacurami",
+      "age": 23
     },
+    ...
   ]
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
@@ -101,22 +128,7 @@ Request body:
 Response: 
 
 - `201 Created`: Return of the new chat id in json format
-
-  ```json
-  {
-    "chatId": 10,
-    "chat endpoint oppure basta l'id????"
-  }
-  ```
 - `422 Users incompatibility` : Error in validating user's group
-
-  ```json
-  {
-    "error": "Users incompatibility",
-    "details": "Aggiungi qui eventuale dettaglio di validazione per gli utenti, se previsto un controllo lato backend"
-  }
-  ```
-
 - `400 Generic validation errors` - Inserisci tipo di errore possibile
 - `503 Unable to create new chat` - DB or server error
 
@@ -128,10 +140,12 @@ URL:  `/api/chats/{chat_id}/messages/{num_messages}`
 
 HTTP Method: GET
 
-
 Description: Retrieve the last `num_messages` messages for the chat identified by `chat_id`
 
 Response: 
+
+**NOTE:** The anwser body is a list of messagges ordered by the timestamp
+
 - `200 Ok` - returns the JSON object:
 
   ```json
@@ -141,8 +155,15 @@ Response:
       "id_chat":3,
       "created_at":"2025-08-23T13:37:32",
       "text":"Ciao",
-      "sender":1
+      "sender_username":"ilsic"
     },
+        {
+      "id":4,
+      "id_chat":3,
+      "created_at":"2025-08-23T13:37:32",
+      "text":"Ciao a te!",
+      "sender_username":"daddarev"
+    }
     ...
   ]
   ``` 
@@ -162,20 +183,12 @@ Request body:
   "chat_id": "",
   "sender_user": "Pippo Baudo (pace all'anima sua)",
   "user": "Pippo Franco",
-  "timestamp": "11/09/2025",
-  "Campo message aggiuntivo per messaggio di invito?"
+  "timestamp": "2025-08-23T13:37:32",
 }
 ```
 Response: 
 
-- `201 Created`: Return of the new chat id in json format
-
-  ```json
-  {
-    "invitation_id": 10,
-  }
-  ```
-
+- `201 Created`: Success
 - `400 Generic validation errors` - Cannot create the invitation
 - `503 Unable to create new chat` - DB or server errore to retrieve invitations` - Server error
 

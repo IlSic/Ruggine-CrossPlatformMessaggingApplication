@@ -78,7 +78,6 @@ class ChatPage extends StatelessWidget {
                     child: ListView.builder(
                       reverse: true,
                       padding: const EdgeInsets.all(12),
-                      // padding interno dei singoli messaggi
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
                         final msg = messages[messages.length - 1 - index];

@@ -198,7 +198,7 @@ class _HomePageState extends State<HomePage> {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green, // <-- Bottone verde
+                            backgroundColor: Colors.green,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -256,7 +256,16 @@ class _HomePageState extends State<HomePage> {
                                   ? const Icon(Icons.circle, color: Colors.red, size: 12)
                                   : null,
                               onTap: () {
-                                // Navigazione alla chat
+                                final chatRepo = Provider.of<ChatRepository>(context, listen: false);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChangeNotifierProvider(
+                                      create: (_) => ChatViewModel(chatRepo, chat),
+                                      child: ChatPage(chat: chat),
+                                    ),
+                                  ),
+                                );
                               },
                             ),
                           );

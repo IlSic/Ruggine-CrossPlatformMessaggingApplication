@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:client/models/models.dart';
 
 // Business logic to handle API calls
+// For Android emulator: http://10.0.2.2:8080/api
+// For Windows: http://127.0.0.1:8080/api
+
 class ApiService {
   static const String baseUrl = 'http://127.0.0.1:8080/api';  //http://10.0.2.2:8080/ per emulatore android
 
@@ -55,19 +58,23 @@ class ApiService {
   }
 
   // POST a new chat to the backend database
-  // TODO --> Vedi API
-  static Future<Chat> createChat(Chat chat) {
+  static Future<Chat> createChat(String name, List<int> ids, bool isGroup) {
+    final body = {
+      "name": name,
+      "is_group": isGroup ? 1 : 0,
+      "user_ids": ids,
+    };
     return _post(
-      'chats',
-      chat.toJson(),
-          (json) => Chat.fromJson(json),
+      'chats/new',
+      body,
+            (json) => json['chatId']
     );
   }
 
   // --- MESSAGES ---
 
   // GET all the messages of a specific chat
-  static Future<List<Message>> loadMessagesForChat(String chatId) {
+  static Future<List<Message>> loadMessagesForChat(int chatId) {
     return _getList('$chatId/messages', (json) => Message.fromJson(json));
   }
 

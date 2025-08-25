@@ -63,7 +63,8 @@ class ChatRepository extends ChangeNotifier{
 
   // Expose all the messages given a specific chat id
   List<Message> getMessagesForChat(int chatId) {
-    return List.unmodifiable(_chatMessages[chatId] ?? []);
+    //return List.unmodifiable(_chatMessages[chatId] ?? []);
+    return List.unmodifiable(_messages);
   }
 
   // --- CHAT ---
@@ -80,21 +81,30 @@ class ChatRepository extends ChangeNotifier{
   }
 
 
-  /// Create a new chat --> Input users id
-  /// Da rivedere --> Si potrebbe creare tutta la chat a lato backend inviando solamente lista di ids e nome chat??
-  /// TODO
-  Future<Chat?> createChat(List<String> ids) async {
-    // final newChat = await ApiService.createChat(chat);
-    // _chats.add(newChat);
-    return null;
+  /// Create a new chat --> Input users id and boolean to distinguish between group chat or not
+  Future<Chat?> createChat(String name, List<int> ids, bool isGroup) async {
+    final newChat = await ApiService.createChat(name, ids, isGroup);
+    return newChat;  // id of the newly created chat
   }
 
   // --- MESSAGE ---
 
   /// Load all the messages of a specified chat
-  Future<void> loadMessagesForChat(String chatId) async {
-    final messagesData = await ApiService.loadMessagesForChat(chatId);
-    _messages = messagesData;
+  Future<void> loadMessagesForChat(int chatId) async {
+    //final messagesData = await ApiService.loadMessagesForChat(chatId);
+    //Mockd ata:
+    _messages = [  //TODO HARDCODED MESSAGES
+      Message(id: 1, chatId: chatId, senderId: 1, content: 'Ciao a tutti!', timestamp: DateTime.now().subtract(const Duration(minutes: 10))),
+      Message(id: 2, chatId: chatId, senderId: 2, content: 'Ehi, come va?', timestamp: DateTime.now().subtract(const Duration(minutes: 9))),
+      Message(id: 3, chatId: chatId, senderId: 3, content: 'Tutto bene, grazie!', timestamp: DateTime.now().subtract(const Duration(minutes: 8))),
+      Message(id: 4, chatId: chatId, senderId: 1, content: 'Avete visto il nuovo progetto?', timestamp: DateTime.now().subtract(const Duration(minutes: 7))),
+      Message(id: 5, chatId: chatId, senderId: 2, content: 'Sì, molto interessante!', timestamp: DateTime.now().subtract(const Duration(minutes: 6))),
+      Message(id: 6, chatId: chatId, senderId: 3, content: 'Mi piace l’idea!', timestamp: DateTime.now().subtract(const Duration(minutes: 5))),
+      Message(id: 7, chatId: chatId, senderId: 1, content: 'Possiamo iniziare domani?', timestamp: DateTime.now().subtract(const Duration(minutes: 4))),
+      Message(id: 8, chatId: chatId, senderId: 2, content: 'Per me va bene.', timestamp: DateTime.now().subtract(const Duration(minutes: 3))),
+      Message(id: 9, chatId: chatId, senderId: 3, content: 'Anche per me.', timestamp: DateTime.now().subtract(const Duration(minutes: 2))),
+      Message(id: 10, chatId: chatId, senderId: 1, content: 'Perfetto, allora ci aggiorniamo domani!', timestamp: DateTime.now().subtract(const Duration(minutes: 1))),
+    ];
   }
 
   /// Add a new message to the local data structure of messages (using web socket) //TODO
@@ -106,15 +116,8 @@ class ChatRepository extends ChangeNotifier{
 
   /// Load all the users
   Future<void> loadUsers() async {
-    //final usersData = await ApiService.getUsers();
-    //_users = usersData;
-    // Mock data to test
-    _users = [
-      User(id: "1", username: "Corrosco", name: "Canna", surname: "Trinchieri", age: 22),
-      User(id: "2", username: "Manano", name: "Alberto", surname: "Nuzzaci", age: 22),
-      User(id: "3", username: "FromHere", name: "Simone", surname: "Carraio", age: 22),
-      User(id: "4", username: "CCCCC", name: "Ternco", surname: "FENOLo", age: 22),
-    ];
+    final usersData = await ApiService.getUsers();
+    _users = usersData;
   }
 
   // --- INVITATION ---

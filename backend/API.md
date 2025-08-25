@@ -21,11 +21,10 @@ Response:
   [
     {
       "id": 1,
-      "id_chat": 1,
-      "creator": 2,
-      "receiver": 1,
-      "pending": true,
-      "created_at":"2025-08-22T20:15:01" 
+      "name": "Daje Roma Dajer",
+      "creator": 1,
+      "chat_type": "group",
+      "created_at": "2025-08-22T08:41:29"
     },
   ]
   ``` 
@@ -45,10 +44,15 @@ Response:
   ```json
   [
     {
-      "id": 1,
-      "invitation_id": ".. "
-      "Metti invitation features qui"
+      "id": 4,
+      "id_chat": 3,
+      "creator": 2,
+      "receiver": 1,
+      "pending": true,
+      "created_at": "2025-08-22T20:15:01",
+      "chat_name":  "chat3",
     },
+  ...
   ]
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
@@ -82,14 +86,16 @@ URL: `/api/chats/new`
 
 HTTP Method: POST.
 
-Description: Add a new chat to the database, specifying the users of the chat and the features of the chat. It returns the newwly created chat, if there are no violations
+Description: Add a new chat to the database, specifying the users of the chat and the features of the chat. It returns the newwly created chat, if there are no violations.
+
+**NOTE:** If the is_group is 0, then the name field will be "null". This means that we have a private chat and the name of the chat will be provided by the backend by using ids.
 
 Request body:
 ```json
 {
   "name": "Daje Roma Dajer",
   "is_group": 1,
-  "user_ids": ["3", "7", "12", "15"],
+  "user_ids": [3, 7, 12, 15],
 }
 ```
 Response: 
@@ -118,12 +124,12 @@ Response:
 
 ### 🔸 __Get past messages of the chat__
 
-URL:  `/api/chats/{chat_id}/messages`
+URL:  `/api/chats/{chat_id}/messages/{num_messages}`
 
 HTTP Method: GET
 
-CONTROLLARE SE METTERE UN ALTRO PARAMETRO NEL PATH PER AGGIUNGERE LA QUANTITà DI MESSAGGI DA RICEVERE
-Description: Retrieve x messages for the chat identified by `chat_id`
+
+Description: Retrieve the last `num_messages` messages for the chat identified by `chat_id`
 
 Response: 
 - `200 Ok` - returns the JSON object:
@@ -131,12 +137,16 @@ Response:
   ```json
   [
     {
-      "Qui scrivi tu in base al db e funzioni dao cosa mi mandi"
-      "Indicativamente mi serve lista ordinata di messaggi per data con nome di chi ha mandato"
+      "id":3,
+      "id_chat":3,
+      "created_at":"2025-08-23T13:37:32",
+      "text":"Ciao",
+      "sender":1
     },
+    ...
   ]
   ``` 
-- `503 Impossibl
+- `500 Internal Server Error` - DB error
 
 ### 🔸 __Send an invitation for an existing group chat__
 

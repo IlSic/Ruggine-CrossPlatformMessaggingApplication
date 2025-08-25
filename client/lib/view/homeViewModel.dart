@@ -33,22 +33,22 @@ class HomeViewModel extends ChangeNotifier {
     await _repo.loadChatsForUser(userId); // load chats
     _chats = List<Chat>.from(_repo.chats);
 
+    // For each of the chats load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
-      final messages = _repo.getMessagesForChat(chat.id);
+      final messages = List.empty(); //TODO get the last message from the "last_message" field
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
 
-    await _repo.connectToAllChats();
+    await _repo.connectToAllChats(); // Connect to the websocket of each chat to get new updates (messages)
     notifyListeners();
   }
 
   // Logic to send to notify the server that the invitation is accepted
   // We render the GUI before getting the answer back from the server --> reactive GUI but lack of security
   Future<void> acceptInvitation(Invitation invitation) async {
-    //await _repo.acceptInvitation(invitation.id);
-
+    await _repo.acceptInvitation(invitation.id);
     _invitations.removeWhere((inv) => inv.id == invitation.id);
 
     // Load again the screen with the updated chats and invitations
@@ -59,8 +59,9 @@ class HomeViewModel extends ChangeNotifier {
   // Logic to send to notify the server that the invitation is refused
   // Again, we render the GUI before getting the answer back from the server --> reactive GUI but lack of security
   Future<void> declineInvitation(Invitation invitation) async {
-    //await _repo.declineInvitation(invitation.id);
+    await _repo.declineInvitation(invitation.id);
     _invitations.removeWhere((inv) => inv.id == invitation.id);
+
     notifyListeners();
   }
 
@@ -240,14 +241,16 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
                             child: ListTile(
-                              leading: const CircleAvatar(
+                              leading: CircleAvatar(
                                 backgroundColor: Colors.blueGrey,
-                                child: Icon(Icons.chat_bubble_outline, color: Colors.white),
+                                child: chat.type == 'group'
+                                    ? const Icon(Icons.group, color: Colors.white)
+                                    : const Icon(Icons.chat_bubble_outline, color: Colors.white),
                               ),
                               title: Text(chat.name ?? "Unnamed Chat"),
                               subtitle: lastMessage != null
                                   ? Text(
-                                '${lastMessage.senderId}: ${lastMessage.content}',
+                                '${lastMessage.senderUsername}: ${lastMessage.content}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               )

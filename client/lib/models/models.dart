@@ -6,14 +6,14 @@
 class Message {
   final int id;
   final int chatId;
-  final int senderId;
+  final String senderUsername;
   final DateTime timestamp;
   final String content;
 
   Message({
     required this.id,
     required this.chatId,
-    required this.senderId,
+    required this.senderUsername,
     required this.content,
     required this.timestamp,
   });
@@ -22,7 +22,7 @@ class Message {
     return Message(
       id: json['id'],
       chatId: json['chat_id'],
-      senderId: json['sender_id'],
+      senderUsername: json['sender_username'],
       timestamp: DateTime.parse(json['timestamp']),
       content: json['content'],
     );
@@ -31,7 +31,7 @@ class Message {
   Map<String, dynamic> toJson() => {
     'id': id,
     'chat_id': chatId,
-    'senderId': senderId,
+    'sender_username': senderUsername,
     'timestamp': timestamp,
     'content': content,
   };

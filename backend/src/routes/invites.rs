@@ -5,8 +5,12 @@ use crate::ops::invite_operations::get_pending_invites_for_user;
 
 // GET /api/invites
 async fn list_users_pending_invites(pool: web::Data<DbPool>, session: Session) -> Result<HttpResponse, Error> {
-    // TODO: implementare l'autenticazione
-    let user_id = 1; // HARD CODED
+
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
 
     let mut conn = match pool.get() {
         Ok(c) => c,

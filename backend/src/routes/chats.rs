@@ -5,7 +5,7 @@ use r2d2::Pool;
 use crate::models;
 use crate::ops;
 use crate::db::DbPool;
-use crate::dto::chat::CreateChatRequest;
+use crate::dto::chats::CreateChatRequest;
 use crate::models::{NewChat, NewInvite};
 use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name};
 use crate::ops::invite_operations::create_invite;
@@ -14,9 +14,12 @@ use crate::ops::user_operations::{get_user_by_id, initiate_group_chat, initiate_
 
 // GET /api/chats
 async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<HttpResponse, Error> {
-    // TODO: implementare l'autenticazione
-    let user_id = 1; // HARD CODED
 
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
 
     let mut conn = match pool.get() {
         Ok(c) => c,
@@ -54,8 +57,13 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
 // POST /api/chats/new
 async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web::Json<CreateChatRequest>) -> Result<HttpResponse, Error> {
 
-    // TODO: implementare l'autenticazione
-    let user_id = 1; // HARD CODED
+
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
+
 
     let mut conn = match pool.get() {
         Ok(c) => c,
@@ -102,17 +110,14 @@ async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web
             }
         }
     }
-    Ok(HttpResponse::Ok().finish())
+    Ok(HttpResponse::Created().finish())
 }
 
 
 
 
 // GET /api/chats/{chat_id}/messages/{num_messages}
-async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>, _session: Session) -> Result<HttpResponse, Error> {
-
-    // TODO: implementare l'autenticazione
-    let user_id = 1; // HARD CODED
+async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>) -> Result<HttpResponse, Error> {
 
     let mut conn = match pool.get() {
         Ok(c) => c,

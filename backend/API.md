@@ -171,6 +171,31 @@ Response:
 
 ### 🔸 __Send an invitation for an existing group chat__
 
+URL: `/api/chats/{chat_id}/users_to_invite`
+
+HTTP Method: GET.
+
+Description: Retrieve all the users without any invitation for the chat identified by `chat_id`
+
+Response:
+- `200 Ok` - returns the JSON object:
+
+  ```json
+  [
+    {
+      "id": 1,
+      "username": "daddarev",
+      "name": "Davide",
+      "surname": "Reverberi",
+      "password": "sidonnacurami",
+      "age": 23
+    },
+    ...
+  ]
+  ``` 
+- `503 Impossible to retrieve open assignments` - Server error
+
+
 URL: `/api/chats/{chat_id}/invites`
 
 HTTP Method: POST.

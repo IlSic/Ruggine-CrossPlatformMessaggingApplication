@@ -44,11 +44,13 @@ pub fn get_invite_from_id(conn: &mut SqliteConnection, invite_id: i32) -> QueryR
         .first::<Invite>(conn)
 }
 
-pub fn get_pending_invites_for_user(conn: &mut SqliteConnection, user_id: i32) -> QueryResult<Vec<Invite>> {
+pub fn get_pending_invites_for_user(conn: &mut SqliteConnection, user_id: i32) -> QueryResult<Vec<(Invite, String)>> {
     invites::table
+        .inner_join(chats::table.on(invites::id_chat.eq(chats::id)))
         .filter(invites::receiver.eq(user_id))
         .filter(invites::pending.eq(true))
-        .load::<Invite>(conn)
+        .select((Invite::as_select(), chats::name))
+        .load::<(Invite, String)>(conn)
 }
 
 pub fn decline_invite(conn: &mut SqliteConnection, invite_id: i32) -> QueryResult<usize> {

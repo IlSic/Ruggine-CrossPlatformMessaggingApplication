@@ -9,8 +9,10 @@ import 'package:client/models/models.dart';
 // For Android emulator: http://10.0.2.2:8080/api
 // For Windows: http://127.0.0.1:8080/api
 
+// Service to handle the API calls to the backend server
+// --> See documentation (file API.md) to a better understanding of the endpoints
 class ApiService {
-  static const String baseUrl = 'http://127.0.0.1:8080/api';  //http://10.0.2.2:8080/ per emulatore android
+  static const String baseUrl = 'http://127.0.0.1:8080/api';
 
   // Helper for GET calls
   static Future<List<T>> _getList<T>(
@@ -49,26 +51,37 @@ class ApiService {
 
   // --- CHAT ---
 
-  // METODI DA IMPLEMENTARE:
-  // sendMessage, createInvitation
-
   // GET all the chats of the logged user
   static Future<List<Chat>> getChatsForUser(int userId) {
     return _getList('chats', (json) => Chat.fromJson(json));
   }
 
   // POST a new chat to the backend database
-  static Future<Chat> createChat(String name, List<int> ids, bool isGroup) {
+  static Future<void> createChat(String name, List<int> ids, bool isGroup) async {
     final body = {
-      "name": name,
+      "name": isGroup ? name : null,
       "is_group": isGroup ? 1 : 0,
       "user_ids": ids,
     };
-    return _post(
+
+    final response = await _post(
       'chats/new',
       body,
-            (json) => json['chatId']
+          (json) => json['chatId'],
     );
+
+    // Error handling
+    if (response.statusCode == 201) { //Success, nothing to show
+      return;
+    } else if (response.statusCode == 422) {
+      throw Exception('User incompatibility');
+    } else if (response.statusCode == 400) {
+      throw Exception('Validation error: check data');
+    } else if (response.statusCode == 503) {
+      throw Exception('Server error: Impossible to create the chat');
+    } else {
+      throw Exception('Unknown server error: ${response.statusCode}');
+    }
   }
 
   // --- MESSAGES ---
@@ -92,14 +105,33 @@ class ApiService {
     return _getList('invites', (json) => Invitation.fromJson(json));
   }
 
-  //TODO --> ADD ROUTE TO ACCEPT INVITATION AND REFUSE (PATCH? PUT?)
-
-  static Future<void> acceptInvitation(int id) async {
-    //await http.post(Uri.parse('$baseUrl/invitations/$id/accept'));
+  // PUT to accept or accept an invitation to join a chat
+  static Future<void> acceptInvitation(int inviteId) async {
+    await _sendInvitationResponse(inviteId, 1);
   }
 
-  static Future<void> declineInvitation(int id) async {
-    //await http.post(Uri.parse('$baseUrl/invitations/$id/decline'));
+  // PUT to refuse an invitation
+  static Future<void> declineInvitation(int inviteId) async {
+    await _sendInvitationResponse(inviteId, 0);
+  }
+
+  // Helper method to send the PUT for accepting/refusing an invitation
+  static Future<void> _sendInvitationResponse(int inviteId, int status) async {
+    final url = Uri.parse('$baseUrl/$inviteId');
+
+    final response = await http.put(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'status': status}),
+    );
+
+    if (response.statusCode == 204) { //Success, nothing to do
+      return;
+    } else if (response.statusCode == 503) {
+      throw Exception('Server validation error');
+    } else {
+      throw Exception('Server generic error: ${response.statusCode} - ${response.body}');
+    }
   }
 
   // POST a new invitation for a user

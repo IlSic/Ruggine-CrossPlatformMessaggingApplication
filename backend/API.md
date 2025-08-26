@@ -153,17 +153,19 @@ Response:
     {
       "id":3,
       "id_chat":3,
+      "id_sender": 2,
+      "content":"Ciao",
       "created_at":"2025-08-23T13:37:32",
-      "text":"Ciao",
       "username":"ilsic"
     },
-        {
+    {
       "id":4,
       "id_chat":3,
+      "id_sender": 1,
+      "content":"Ciao a te!",
       "created_at":"2025-08-23T13:37:32",
-      "text":"Ciao a te!",
       "username":"daddarev"
-    }
+    },
     ...
   ]
   ``` 

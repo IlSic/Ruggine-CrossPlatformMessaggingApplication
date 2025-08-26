@@ -39,7 +39,7 @@ pub fn get_messages_from_chat(conn: &mut SqliteConnection, chat_id: i32) -> Quer
         MessageWithUsername {
             id: msg.id,
             id_chat: msg.id_chat,
-            sender: msg.sender,
+            id_sender: msg.sender,
             content: Some(msg.text),
             created_at: msg.created_at,
             username,
@@ -62,7 +62,7 @@ pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) ->
         MessageWithUsername {
             id: msg.id,
             id_chat: msg.id_chat,
-            sender: msg.sender,
+            id_sender: msg.sender,
             content: Some(msg.text),
             created_at: msg.created_at,
             username,

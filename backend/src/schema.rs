@@ -38,6 +38,8 @@ diesel::table! {
         name -> Text,
         surname -> Text,
         password -> Text,
+        hash -> Binary,
+        salt -> Binary,
         age -> Nullable<Integer>,
     }
 }

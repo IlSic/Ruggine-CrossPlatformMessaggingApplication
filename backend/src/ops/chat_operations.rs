@@ -1,8 +1,39 @@
+use std::collections::HashSet;
 use diesel::prelude::*;
 use crate::schema::{chats, invites, users};   // ✅ schema import
 use crate::models::{Chat, Invite, NewChat, User};    // ✅ model import
 
+pub fn get_eligible_users_for_chat(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<User>> {
 
+    let all_users: Vec<User> = users::table.load(conn)?;
+
+    let creator_id = chats::table
+        .filter(chats::id.eq(chat_id))
+        .select(chats::creator)
+        .first::<Option<i32>>(conn)?;
+
+    let mut in_chat= invites::table
+        .filter(invites::id_chat.eq(chat_id))
+        .filter(invites::pending.eq(false))
+        .select(invites::receiver)
+        .load::<Option<i32>>(conn)?;
+
+    in_chat.insert(0,creator_id);
+
+    let pending = invites::table
+        .filter(invites::id_chat.eq(chat_id))
+        .filter(invites::pending.eq(true))
+        .select(invites::receiver)
+        .load::<Option<i32>>(conn)?;
+
+
+    let eligible: Vec<User> = all_users
+        .into_iter()
+        .filter(|u| !in_chat.contains(&u.id) && !pending.contains(&u.id))
+        .collect();
+
+    Ok(eligible)
+}
 
 pub fn create_group_chat(conn: &mut SqliteConnection, creator_id: i32 ,title: String) -> QueryResult<usize> {
     use crate::schema::chats;

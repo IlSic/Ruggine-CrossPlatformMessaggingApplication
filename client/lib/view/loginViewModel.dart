@@ -2,6 +2,8 @@
 import 'package:client/view/homeViewModel.dart';
 import 'package:flutter/material.dart';
 
+import 'package:client/services/api.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -13,31 +15,53 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  void _login() {
-    String email = _emailController.text;
+  bool _isLoading = false;
+
+  Future<void> _login() async {
+    String email = _emailController.text.trim();
     String password = _passwordController.text;
 
-    if (email == "admin@example.com" && password == "admin123") {
-      // TODO Check with a call the authentication of the user
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const HomePage()),  // Navigation to the home screen
-      );
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text("Error"),
-          content: const Text("Incorrect credentials"),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Try again"),
-            )
-          ],
-        ),
-      );
+    if (email.isEmpty || password.isEmpty) {
+      _showError("Email and password must not be empty.");
+      return;
     }
+
+    setState(() => _isLoading = true);
+
+    try {
+      bool success = await ApiService.login(email, password);
+
+      if (success) {
+        // Login ok: vai alla home
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomePage()),
+        );
+      } else {
+        _showError("Invalid credentials");
+      }
+    } catch (e) {
+      _showError("Login failed: ${e.toString()}");
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _showError(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Login Error"),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          )
+        ],
+      ),
+    );
   }
 
   @override
@@ -80,7 +104,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                ElevatedButton(
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : ElevatedButton(
                   onPressed: _login,
                   child: const Text("Login"),
                 ),

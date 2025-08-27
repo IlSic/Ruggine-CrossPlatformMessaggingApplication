@@ -3,6 +3,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import 'package:dio/dio.dart';
+import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+
 import 'package:client/models/models.dart';
 
 // Business logic to handle API calls
@@ -14,15 +18,21 @@ import 'package:client/models/models.dart';
 class ApiService {
   static const String baseUrl = 'http://127.0.0.1:8080/api';
 
+  static final Dio _dio = Dio(BaseOptions(baseUrl: baseUrl));
+  static final CookieJar _cookieJar = CookieJar();
+
+  static void init() {
+    _dio.interceptors.add(CookieManager(_cookieJar));
+  }
   // Helper for GET calls
   static Future<List<T>> _getList<T>(
       String endpoint,
       T Function(Map<String, dynamic>) fromJson,
       ) async {
-    final response = await http.get(Uri.parse('$baseUrl/$endpoint'));
+    final response = await _dio.get('/$endpoint');
 
     if (response.statusCode == 200) {
-      final List jsonList = json.decode(response.body);
+      final List jsonList = response.data;
       return jsonList.map((jsonItem) => fromJson(jsonItem)).toList();
     } else {
       throw Exception('Failed to load $endpoint');
@@ -35,17 +45,40 @@ class ApiService {
       Map<String, dynamic> body,
       T Function(Map<String, dynamic>) fromJson,
       ) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/$endpoint'),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(body),
+    final response = await _dio.post(
+      '/$endpoint',
+      data: body,
+      options: Options(contentType: Headers.jsonContentType),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final Map<String, dynamic> jsonMap = json.decode(response.body);
-      return fromJson(jsonMap);
+      return fromJson(response.data);
     } else {
       throw Exception('Failed to post to $endpoint');
+    }
+  }
+
+
+  // --- LOGIN ---
+  static Future<bool> login(String username, String password) async {
+    try {
+      final response = await _dio.post(
+        '/auth/login',
+        data: {
+          'username': username,
+          'password': password,
+        },
+        options: Options(
+          contentType: Headers.jsonContentType,
+          followRedirects: false,
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Login error: $e');
+      return false;
     }
   }
 
@@ -64,23 +97,24 @@ class ApiService {
       "user_ids": ids,
     };
 
-    final response = await _post(
-      'chats/new',
-      body,
-          (json) => json['chatId'],
-    );
-
-    // Error handling
-    if (response.statusCode == 201) { //Success, nothing to show
-      return;
-    } else if (response.statusCode == 422) {
-      throw Exception('User incompatibility');
-    } else if (response.statusCode == 400) {
-      throw Exception('Validation error: check data');
-    } else if (response.statusCode == 503) {
-      throw Exception('Server error: Impossible to create the chat');
-    } else {
-      throw Exception('Unknown server error: ${response.statusCode}');
+    try {
+      final response = await _dio.post(
+        '/chats/new',
+        data: body,
+        options: Options(contentType: Headers.jsonContentType),
+      );
+      if (response.statusCode == 201) return;
+      if (response.statusCode == 422) {
+        throw Exception('User incompatibility');
+      } else if (response.statusCode == 400) {
+        throw Exception('Validation error: check data');
+      } else if (response.statusCode == 503) {
+        throw Exception('Server error: Impossible to create the chat');
+      } else {
+        throw Exception('Unknown server error: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error creating chat: $e');
     }
   }
 
@@ -117,22 +151,21 @@ class ApiService {
 
   // Helper method to send the PUT for accepting/refusing an invitation
   static Future<void> _sendInvitationResponse(int inviteId, int status) async {
-    final url = Uri.parse('$baseUrl/$inviteId');
-
-    final response = await http.put(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'status': status}),
+    final response = await _dio.put(
+      '/$inviteId',
+      data: {'status': status},
+      options: Options(contentType: Headers.jsonContentType),
     );
 
-    if (response.statusCode == 204) { //Success, nothing to do
+    if (response.statusCode == 204) {
       return;
     } else if (response.statusCode == 503) {
       throw Exception('Server validation error');
     } else {
-      throw Exception('Server generic error: ${response.statusCode} - ${response.body}');
+      throw Exception('Server error: ${response.statusCode} - ${response.data}');
     }
   }
+
 
   // POST a new invitation for a user
   //TODO --> Vedi API

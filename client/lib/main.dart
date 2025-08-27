@@ -1,3 +1,4 @@
+import 'package:client/services/api.dart';
 import 'package:client/services/webSocket.dart';
 import 'package:client/view/loginViewModel.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import 'view/homeViewModel.dart';
 import 'repository/chatRepository.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  ApiService.init();
   runApp(const RuggineApp());
 }
 

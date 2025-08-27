@@ -226,6 +226,13 @@ async fn send_invites(pool: web::Data<DbPool>, path: web::Path<i32>, session: Se
 
 }
 
+
+// GET /api/chats/{chat_id}/users_to_invite
+async fn get_users_to_invite(pool: web::Data<DbPool>, path: web::Path<i32>, session: Session) -> Result<HttpResponse, Error> {
+    todo!()
+}
+
+
 // /chats/{chat_id}/ws
 // websocket connection for chat messages
 
@@ -237,6 +244,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .service(web::resource("/new").route(web::post().to(create_new_chat)))
             .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
             .service(web::resource("/{chat_id}/invites").route(web::post().to(send_invites)))
+            // .service(web::resource("{chat_id}/users_to_invite").route(web::get().to(get_users_to_invite)))
             // .service(web::resource("/{chat_id}/ws
             // .service(chat_websocket) // da implementare
     );

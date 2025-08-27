@@ -1,8 +1,25 @@
 ## Login Screen ##
 
-- POST /login
-(Con dati dell'accesso)
-Dipende molto da come volete gestire l'autenticazione lato backend, non so se esiste un tool per i cookie di sessione (middleware) come in AW1.
+### 🔸 __Login__
+URL `/api/auth/login`
+
+HTTP Method: POST
+
+Description: Create a session (login)
+
+Request body:
+```json
+{
+  "username": "daverberi",
+  "password": "sidonnacurami"
+}
+```
+Response:
+
+- `200 Ok` - login successful
+- `400 Bad Request` - login failed, user already authenticated
+- `401 Unauthorized` - login failed, invalid credentials
+
 
 ## Home Screen ##
 

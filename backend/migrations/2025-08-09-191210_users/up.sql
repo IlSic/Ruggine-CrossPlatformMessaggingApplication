@@ -4,7 +4,6 @@ CREATE TABLE users (
                        name TEXT NOT NULL,
                        surname TEXT NOT NULL,
                        password TEXT NOT NULL,
-                       hash BLOB NOT NULL,
-                       salt BLOB NOT NULL,
+                       salt TEXT NOT NULL,
                        age INTEGER
 );

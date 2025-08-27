@@ -85,8 +85,7 @@ pub struct User {
     pub name: String,
     pub surname: String,
     pub password: String,
-    pub salt: Vec<u8>,
-    pub hash: Vec<u8>, 
+    pub salt: String,
     pub age: Option<i32>,
 }
 

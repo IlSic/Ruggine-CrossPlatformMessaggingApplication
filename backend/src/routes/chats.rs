@@ -1,11 +1,13 @@
 use actix_session::Session;
 use actix_web::{get, web, Error, HttpResponse, Responder};
 use actix_web::dev::Payload;
+use diesel::Connection;
 use r2d2::Pool;
 use crate::models;
 use crate::ops;
 use crate::db::DbPool;
 use crate::dto::chats::CreateChatRequest;
+use crate::dto::invites::CreateGroupInviteRequest;
 use crate::models::{NewChat, NewInvite};
 use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name};
 use crate::ops::invite_operations::create_invite;
@@ -117,7 +119,14 @@ async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web
 
 
 // GET /api/chats/{chat_id}/messages/{num_messages}
-async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>) -> Result<HttpResponse, Error> {
+async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>, session: Session) -> Result<HttpResponse, Error> {
+
+
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
 
     let mut conn = match pool.get() {
         Ok(c) => c,
@@ -154,25 +163,68 @@ async fn get_chat_messages(pool: web::Data<DbPool>, path: web::Path<(i32, i64)>)
 
 
 
-// GET /api/chats/{chat_id}/invites
-// async fn get_chat_invites(pool: web::Data<DbPool>, path: web::Path<i32>, _session: Session) -> Result<HttpResponse, Error> {
-//
-//     let chat_id = path.into_inner();
-//
-//     // TODO: implementare l'autenticazione
-//     let user_id = 1; // HARD CODED
-//
-//     let mut conn = match pool.get() {
-//         Ok(c) => c,
-//         Err(e) => {
-//             println!("Errore ottenendo connessione dal pool: {:?}", e);
-//             return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
-//         }
-//     };
-//
-//     match
-//
-// }
+// POST /api/chats/{chat_id}/invites
+async fn send_invites(pool: web::Data<DbPool>, path: web::Path<i32>, session: Session, payload: web::Json<CreateGroupInviteRequest>) -> Result<HttpResponse, Error> {
+
+
+
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
+
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            println!("Errore ottenendo connessione dal pool: {:?}", e);
+            return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
+        }
+    };
+
+    let chat_id = path.into_inner();
+    // TODO: controllare se la chat esiste e se l'utente è il creatore
+
+    let receiver_ids = payload.receiver_ids.clone();
+
+
+    // TODO: check dell'esistenza dei ricevitori
+    // TODO: decidere cosa fare coi pending invites
+    let result = web::block(move || {
+        conn.transaction::<_, diesel::result::Error, _>(|conn| {
+            for receiver_id in receiver_ids {
+                let new_invite = NewInvite {
+                    id_chat: Some(chat_id),
+                    creator: Some(user_id),
+                    receiver: Some(receiver_id),
+                };
+                if let Err(e) = create_invite(conn, new_invite) {
+                    println!("Errore create_invite per receiver_id {}: {:?}", receiver_id, e);
+                    // Stampa anche il tipo di errore
+                    if let diesel::result::Error::DatabaseError(kind, info) = &e {
+                        println!("Tipo errore DB: {:?}, Info: {:?}", kind, info.message());
+                    }
+                    return Err(diesel::result::Error::RollbackTransaction);
+                }
+            }
+            Ok(())
+        })
+    }).await;
+
+    if let Ok(Err(e)) = result {
+        // Errore nella transazione (es. RollbackTransaction)
+        return Err(actix_web::error::ErrorBadRequest(format!("Errore creando inviti: {}", e)));
+    } else if let Err(e) = result {
+        // Errore async (es. thread panicked)
+        return Err(actix_web::error::ErrorInternalServerError(format!("Errore interno: {}", e)));
+    }
+
+
+    println!("{:?}", result);
+    Ok(HttpResponse::Created().finish())
+
+
+}
 
 // /chats/{chat_id}/ws
 // websocket connection for chat messages
@@ -184,7 +236,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .service(web::resource("").route(web::get().to(list_user_chats)))
             .service(web::resource("/new").route(web::post().to(create_new_chat)))
             .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
-            // .service(web::resource("/{chat_id}/invites").route(web::get().to(get_chat_invites)))
+            .service(web::resource("/{chat_id}/invites").route(web::post().to(send_invites)))
             // .service(web::resource("/{chat_id}/ws
             // .service(chat_websocket) // da implementare
     );

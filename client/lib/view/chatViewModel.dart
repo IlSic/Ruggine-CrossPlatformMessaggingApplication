@@ -11,7 +11,7 @@ class ChatViewModel extends ChangeNotifier {
   // Constructor
   ChatViewModel(this.model, this.chat) {
     loadMessages(); // Load messages when starting the screen
-    model.addListener(_onMessagesUpdated); //TODO per websockety
+    model.addListener(_onMessagesUpdated); //TODO per websocket
   }
 
   List<Message> _messages = [];
@@ -48,6 +48,7 @@ class ChatPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final chatRepo = Provider.of<ChatRepository>(context, listen: false);
     final currentUserId = 1; // TODO: Per ora hardcodede
+    final currentUsername = "daddarev"; //TODO hardoced
 
     return ChangeNotifierProvider(
       create: (_) => ChatViewModel(chatRepo, chat),
@@ -81,7 +82,7 @@ class ChatPage extends StatelessWidget {
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
                         final msg = messages[messages.length - 1 - index];
-                        final isMine = msg.senderId == currentUserId;
+                        final isMine = msg.senderUsername == currentUsername;
 
                         return Align(
                           alignment: isMine
@@ -105,7 +106,7 @@ class ChatPage extends StatelessWidget {
                                   : CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'User ${msg.senderId}', // TODO: rimpiazza con nome
+                                  'User ${msg.senderUsername}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,

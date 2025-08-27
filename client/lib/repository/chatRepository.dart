@@ -82,9 +82,8 @@ class ChatRepository extends ChangeNotifier{
 
 
   /// Create a new chat --> Input users id and boolean to distinguish between group chat or not
-  Future<Chat?> createChat(String name, List<int> ids, bool isGroup) async {
-    final newChat = await ApiService.createChat(name, ids, isGroup);
-    return newChat;  // id of the newly created chat
+  Future<void> createChat(String name, List<int> ids, bool isGroup) async {
+    await ApiService.createChat(name, ids, isGroup);
   }
 
   // --- MESSAGE ---
@@ -94,16 +93,16 @@ class ChatRepository extends ChangeNotifier{
     //final messagesData = await ApiService.loadMessagesForChat(chatId);
     //Mockd ata:
     _messages = [  //TODO HARDCODED MESSAGES
-      Message(id: 1, chatId: chatId, senderId: 1, content: 'Ciao a tutti!', timestamp: DateTime.now().subtract(const Duration(minutes: 10))),
-      Message(id: 2, chatId: chatId, senderId: 2, content: 'Ehi, come va?', timestamp: DateTime.now().subtract(const Duration(minutes: 9))),
-      Message(id: 3, chatId: chatId, senderId: 3, content: 'Tutto bene, grazie!', timestamp: DateTime.now().subtract(const Duration(minutes: 8))),
-      Message(id: 4, chatId: chatId, senderId: 1, content: 'Avete visto il nuovo progetto?', timestamp: DateTime.now().subtract(const Duration(minutes: 7))),
-      Message(id: 5, chatId: chatId, senderId: 2, content: 'Sì, molto interessante!', timestamp: DateTime.now().subtract(const Duration(minutes: 6))),
-      Message(id: 6, chatId: chatId, senderId: 3, content: 'Mi piace l’idea!', timestamp: DateTime.now().subtract(const Duration(minutes: 5))),
-      Message(id: 7, chatId: chatId, senderId: 1, content: 'Possiamo iniziare domani?', timestamp: DateTime.now().subtract(const Duration(minutes: 4))),
-      Message(id: 8, chatId: chatId, senderId: 2, content: 'Per me va bene.', timestamp: DateTime.now().subtract(const Duration(minutes: 3))),
-      Message(id: 9, chatId: chatId, senderId: 3, content: 'Anche per me.', timestamp: DateTime.now().subtract(const Duration(minutes: 2))),
-      Message(id: 10, chatId: chatId, senderId: 1, content: 'Perfetto, allora ci aggiorniamo domani!', timestamp: DateTime.now().subtract(const Duration(minutes: 1))),
+      Message(id: 1, chatId: chatId, senderUsername: "daddarev", content: 'Ciao a tutti!', timestamp: DateTime.now().subtract(const Duration(minutes: 10))),
+      Message(id: 2, chatId: chatId, senderUsername: "ilsic", content: 'Ehi, come va?', timestamp: DateTime.now().subtract(const Duration(minutes: 9))),
+      Message(id: 3, chatId: chatId, senderUsername: "pietroj", content: 'Tutto bene, grazie!', timestamp: DateTime.now().subtract(const Duration(minutes: 8))),
+      Message(id: 4, chatId: chatId, senderUsername: "daddarev", content: 'Avete visto il nuovo progetto?', timestamp: DateTime.now().subtract(const Duration(minutes: 7))),
+      Message(id: 5, chatId: chatId, senderUsername: "ilsic", content: 'Sì, molto interessante!', timestamp: DateTime.now().subtract(const Duration(minutes: 6))),
+      Message(id: 6, chatId: chatId, senderUsername: "pietroj", content: 'Mi piace l’idea!', timestamp: DateTime.now().subtract(const Duration(minutes: 5))),
+      Message(id: 7, chatId: chatId, senderUsername: "daddarev", content: 'Possiamo iniziare domani?', timestamp: DateTime.now().subtract(const Duration(minutes: 4))),
+      Message(id: 8, chatId: chatId, senderUsername: "ilsic", content: 'Per me va bene.', timestamp: DateTime.now().subtract(const Duration(minutes: 3))),
+      Message(id: 9, chatId: chatId, senderUsername: "pietroj", content: 'Anche per me.', timestamp: DateTime.now().subtract(const Duration(minutes: 2))),
+      Message(id: 10, chatId: chatId, senderUsername: "daddarev", content: 'Perfetto, allora ci aggiorniamo domani!', timestamp: DateTime.now().subtract(const Duration(minutes: 1))),
     ];
   }
 

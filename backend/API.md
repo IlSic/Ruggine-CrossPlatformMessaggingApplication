@@ -153,17 +153,19 @@ Response:
     {
       "id":3,
       "id_chat":3,
+      "id_sender": 2,
+      "content":"Ciao",
       "created_at":"2025-08-23T13:37:32",
-      "text":"Ciao",
-      "sender_username":"ilsic"
+      "username":"ilsic"
     },
-        {
+    {
       "id":4,
       "id_chat":3,
+      "id_sender": 1,
+      "content":"Ciao a te!",
       "created_at":"2025-08-23T13:37:32",
-      "text":"Ciao a te!",
-      "sender_username":"daddarev"
-    }
+      "username":"daddarev"
+    },
     ...
   ]
   ``` 
@@ -171,7 +173,32 @@ Response:
 
 ### 🔸 __Send an invitation for an existing group chat__
 
-URL: `/api/invites/{chat_id}/new`
+URL: `/api/chats/{chat_id}/users_to_invite`
+
+HTTP Method: GET.
+
+Description: Retrieve all the users without any invitation for the chat identified by `chat_id`
+
+Response:
+- `200 Ok` - returns the JSON object:
+
+  ```json
+  [
+    {
+      "id": 1,
+      "username": "daddarev",
+      "name": "Davide",
+      "surname": "Reverberi",
+      "password": "sidonnacurami",
+      "age": 23
+    },
+    ...
+  ]
+  ``` 
+- `503 Impossible to retrieve open assignments` - Server error
+
+
+URL: `/api/chats/{chat_id}/invites`
 
 HTTP Method: POST.
 
@@ -180,10 +207,7 @@ Description: Create a new invitation for a user to join the group chat identifie
 Request body:
 ```json
 {
-  "chat_id": "",
-  "sender_user": "Pippo Baudo (pace all'anima sua)",
-  "user": "Pippo Franco",
-  "timestamp": "2025-08-23T13:37:32",
+  "receiver_ids": [2, 3, 4]
 }
 ```
 Response: 

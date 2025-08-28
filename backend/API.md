@@ -188,7 +188,7 @@ Response:
   ``` 
 - `500 Internal Server Error` - DB error
 
-### 🔸 __Send an invitation for an existing group chat__
+### 🔸 Get valid users that can be invited to the group chat__
 
 URL: `/api/chats/{chat_id}/users_to_invite`
 
@@ -214,6 +214,7 @@ Response:
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
 
+### 🔸 __Send an invitation for an existing group chat__
 
 URL: `/api/chats/{chat_id}/invites`
 

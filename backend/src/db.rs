@@ -1,8 +1,10 @@
 use diesel::prelude::*;
 use dotenv::dotenv;
 use std::env;
+use actix_web::{web, Error};
 use diesel::r2d2::{self, ConnectionManager};
 use diesel::sqlite::SqliteConnection;
+use r2d2::PooledConnection;
 
 pub type DbPool = r2d2::Pool<ConnectionManager<SqliteConnection>>;
 

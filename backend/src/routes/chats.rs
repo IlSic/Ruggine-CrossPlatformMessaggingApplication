@@ -56,7 +56,7 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
 }
 
 
-// POST /api/chats/new
+// POST /api/chats
 async fn create_new_chat(pool: web::Data<DbPool>, session: Session, payload: web::Json<CreateChatRequest>) -> Result<HttpResponse, Error> {
 
 
@@ -240,8 +240,9 @@ async fn get_users_to_invite(pool: web::Data<DbPool>, path: web::Path<i32>, sess
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(
         web::scope("/chats")
-            .service(web::resource("").route(web::get().to(list_user_chats)))
-            .service(web::resource("/new").route(web::post().to(create_new_chat)))
+            .service(web::resource("")
+                .route(web::get().to(list_user_chats))
+                .route(web::post().to(create_new_chat)))
             .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
             .service(web::resource("/{chat_id}/invites").route(web::post().to(send_invites)))
             // .service(web::resource("{chat_id}/users_to_invite").route(web::get().to(get_users_to_invite)))

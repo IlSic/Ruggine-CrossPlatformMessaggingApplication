@@ -75,26 +75,31 @@ Response:
   ``` 
 - `503 Impossible to retrieve open assignments` - Server error
 
-### 🔸 __Accept/refuse an invite__
+### 🔸 __Accept an invitation__
 
-URL:  `/api/{invite_id}`
+URL:  `/api/invites/{invite_id}`
 
-HTTP Method: PUT
+HTTP Method: PATCH
 
-Description: Accept or refuse a pending invite (true or false)
-
-Request body: 
-
-  ```json
-  {
-    "status": 0
-  }
-  ```
+Description: Accept the invite identified by `invite_id`
 
 Response: 
 
-- `204 Ok` - Success:
-- `503 Impossible to retrieve open assignments` - Server error
+- `204 No Content` - success
+- `404 Not Found` - wrong id
+
+### 🔸 __Decline an invitation__
+
+URL:  `/api/invites/{invite_id}`
+
+HTTP Method: DELTE  
+
+Description: Decline and delete the invite identified by `invite_id`
+
+Response:
+
+- `204 No Content` - success
+- `404 Not Found` - wrong id
 
 ## Chat creation screen ##
 
@@ -126,7 +131,7 @@ Response:
 
 ### 🔸 __Create a new chat__
 
-URL: `/api/chats/new`
+URL: `/api/chats`
 
 HTTP Method: POST.
 

@@ -115,12 +115,14 @@ class Invitation {
   final int id;
   final int chatId;
   final int creatorId;
+  final int receiverId;
   final DateTime timestamp;
 
   Invitation({
     required this.id,
     required this.chatId,
     required this.creatorId,
+    required this.receiverId,
     required this.timestamp,
   });
 
@@ -129,6 +131,7 @@ class Invitation {
       id: json['id'],
       chatId: json['id_chat'],
       creatorId: json['creator'],
+      receiverId: json['receiver'],
       timestamp: DateTime.parse(json['created_at']),
     );
   }
@@ -137,6 +140,7 @@ class Invitation {
     'id': id,
     'id_chat': chatId,
     'creator': creatorId,
+    'receiver': receiverId,
     'created_at': timestamp.toIso8601String(),
   };
 }

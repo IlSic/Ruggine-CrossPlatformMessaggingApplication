@@ -24,6 +24,7 @@ class ApiService {
   static void init() {
     _dio.interceptors.add(CookieManager(_cookieJar));
   }
+
   // Helper for GET calls
   static Future<List<T>> _getList<T>(
       String endpoint,
@@ -31,6 +32,7 @@ class ApiService {
       ) async {
     final response = await _dio.get('/$endpoint');
 
+    print(response.statusCode);
     if (response.statusCode == 200) {
       final List jsonList = response.data;
       return jsonList.map((jsonItem) => fromJson(jsonItem)).toList();
@@ -51,6 +53,7 @@ class ApiService {
       options: Options(contentType: Headers.jsonContentType),
     );
 
+    print(response.statusCode);
     if (response.statusCode == 200 || response.statusCode == 201) {
       return fromJson(response.data);
     } else {
@@ -58,15 +61,15 @@ class ApiService {
     }
   }
 
-
   // --- LOGIN ---
+  // Function to perform login, given user credentials
   static Future<bool> login(String username, String password) async {
     try {
       final response = await _dio.post(
         '/auth/login',
         data: {
-          'username': username,
-          'password': password,
+          "username": username,
+          "password": password,
         },
         options: Options(
           contentType: Headers.jsonContentType,
@@ -74,7 +77,6 @@ class ApiService {
           validateStatus: (status) => status! < 500,
         ),
       );
-
       return response.statusCode == 200;
     } catch (e) {
       print('Login error: $e');
@@ -166,14 +168,27 @@ class ApiService {
     }
   }
 
+  // POST new invitations for a single or multiple users
+  static Future<void> createInvitations(int chatId, List<int> userIds) async {
+    final response = await _dio.post(
+      '/chats/$chatId/invites',
+      data: {
+        "receiver_ids": userIds,
+      },
+      options: Options(contentType: Headers.jsonContentType),
+    );
 
-  // POST a new invitation for a user
-  //TODO --> Vedi API
-  static Future<Invitation> createInvitation(Invitation invitation) {
-    return _post(
-      'invitations',
-      invitation.toJson(),
-          (json) => Invitation.fromJson(json),
+    // We only check the returned status code
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to create invitations');
+    }
+  }
+
+  // GET the users that can be invited to the specified chat (only he valid ones)
+  static Future<List<User>> getInvitableUsers(int chatId) {
+    return _getList(
+      'chats/$chatId/users_to_invite',
+          (json) => User.fromJson(json),
     );
   }
 }

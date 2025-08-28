@@ -13,6 +13,7 @@ class HomeViewModel extends ChangeNotifier {
   List<Chat> get chats => _chats;
 
   List<Invitation> _invitations = [];
+
   List<Invitation> get invitations => _invitations;
 
   // Map to handle all the last messages of the chats, given chat ids
@@ -27,7 +28,7 @@ class HomeViewModel extends ChangeNotifier {
 
   // Load user's invitations and chats with last message received
   Future<void> loadChats(int userId) async {
-    await _repo.loadInvitationsForUser(userId);  // load invitations
+    await _repo.loadInvitationsForUser(userId); // load invitations
     _invitations = List<Invitation>.from(_repo.invitations);
 
     await _repo.loadChatsForUser(userId); // load chats
@@ -35,12 +36,12 @@ class HomeViewModel extends ChangeNotifier {
 
     // For each of the chats load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
-      final messages = List.empty(); //TODO get the last message from the "last_message" field
+      final messages =
+          List.empty(); //TODO get the last message from the "last_message" field
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
-
     await _repo.connectToAllChats(); // Connect to the websocket of each chat to get new updates (messages)
     notifyListeners();
   }
@@ -99,23 +100,17 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme
-            .of(context)
-            .colorScheme
-            .inversePrimary,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text("Ruggine Online Chat"),
       ),
       body: Consumer<HomeViewModel>(
         builder: (context, homeVM, child) {
           final chats = homeVM.chats;
 
-          if (chats.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
           return Align(
             alignment: Alignment.topCenter,
-            child: SingleChildScrollView(  //Scrollable list of chats
+            child: SingleChildScrollView(
+              //Scrollable list of chats
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: ConstrainedBox(
@@ -123,15 +118,17 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const Text(
+                        "Invitations:",
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
                       // Show invitations (if existent)
-                      if (homeVM.invitations.isNotEmpty) ...[
-                        const Text(
-                          "Invitations:",
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 12),
-
+                      if (homeVM.invitations.isNotEmpty)
                         ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -146,20 +143,34 @@ class _HomePageState extends State<HomePage> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: ListTile(
-                                leading: const Icon(Icons.mail_outline, color: Colors.orange),
-                                title: Text(invitation.chatId.toString() ?? "Unnamed Chat"),  //TODO --> Recupera nome della chat dal chatId
-                                subtitle: const Text("You’ve been invited to join this chat."),
+                                leading: const Icon(
+                                  Icons.mail_outline,
+                                  color: Colors.orange,
+                                ),
+                                title: Text(
+                                  invitation.chatId.toString() ??
+                                      "Unnamed Chat",
+                                ),
+                                subtitle: const Text(
+                                  "You’ve been invited to join this chat.",
+                                ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.check, color: Colors.green),
+                                      icon: const Icon(
+                                        Icons.check,
+                                        color: Colors.green,
+                                      ),
                                       onPressed: () {
                                         homeVM.acceptInvitation(invitation);
                                       },
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.close, color: Colors.red),
+                                      icon: const Icon(
+                                        Icons.close,
+                                        color: Colors.red,
+                                      ),
                                       onPressed: () {
                                         homeVM.declineInvitation(invitation);
                                       },
@@ -169,14 +180,27 @@ class _HomePageState extends State<HomePage> {
                               ),
                             );
                           },
+                        )
+                      else // If there are no invitations
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            "No invitations at the moment",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 24),
-                      ],
+                      const SizedBox(height: 24),
 
                       // Title
                       const Text(
                         "All open chats:",
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
 
                       const SizedBox(height: 24),
@@ -186,7 +210,10 @@ class _HomePageState extends State<HomePage> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                            final chatRepo = Provider.of<ChatRepository>(context, listen: false);
+                            final chatRepo = Provider.of<ChatRepository>(
+                              context,
+                              listen: false,
+                            );
                             // Navigation to the page to create new chats
                             Navigator.push(
                               context,
@@ -214,66 +241,91 @@ class _HomePageState extends State<HomePage> {
 
                       // List of chats
                       const SizedBox(height: 16),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        //To avoid problems
-                        physics: const NeverScrollableScrollPhysics(),
-                        // Parent is the scroll handler
-                        itemCount: chats.length,
-                        itemBuilder: (context, index) {
+                      if (chats.isNotEmpty)
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: chats.length,
+                          itemBuilder: (context, index) {
+                            final chat = chats[index];
+                            final lastMessage = homeVM.getLastMessageForChat(
+                              chat.id,
+                            );
+                            final hasNewMessage = lastMessage != null;
 
-                          final chat = chats[index];
-                          final lastMessage = homeVM.getLastMessageForChat(chat.id);
-                          final hasNewMessage = lastMessage != null;
-
-                          return Container(
-                            margin: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.grey.shade300),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.shade200,
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: Colors.blueGrey,
-                                child: chat.type == 'group'
-                                    ? const Icon(Icons.group, color: Colors.white)
-                                    : const Icon(Icons.chat_bubble_outline, color: Colors.white),
-                              ),
-                              title: Text(chat.name ?? "Unnamed Chat"),
-                              subtitle: lastMessage != null
-                                  ? Text(
-                                '${lastMessage.senderUsername}: ${lastMessage.content}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              )
-                                  : const Text("No messages yet."),
-                              trailing: hasNewMessage
-                                  ? const Icon(Icons.circle, color: Colors.red, size: 12)
-                                  : null,
-                              onTap: () {
-                                final chatRepo = Provider.of<ChatRepository>(context, listen: false);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ChangeNotifierProvider(
-                                      create: (_) => ChatViewModel(chatRepo, chat),
-                                      child: ChatPage(chat: chat),
-                                    ),
+                            return Container(
+                              margin: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.shade200,
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
                                   ),
-                                );
-                              },
+                                ],
+                              ),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.blueGrey,
+                                  child: chat.type == 'group'
+                                      ? const Icon(
+                                          Icons.group,
+                                          color: Colors.white,
+                                        )
+                                      : const Icon(
+                                          Icons.chat_bubble_outline,
+                                          color: Colors.white,
+                                        ),
+                                ),
+                                title: Text(chat.name ?? "Unnamed Chat"),
+                                subtitle: lastMessage != null
+                                    ? Text(
+                                        '${lastMessage.senderUsername}: ${lastMessage.content}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      )
+                                    : const Text("No messages yet."),
+                                trailing: hasNewMessage
+                                    ? const Icon(
+                                        Icons.circle,
+                                        color: Colors.red,
+                                        size: 12,
+                                      )
+                                    : null,
+                                onTap: () {
+                                  final chatRepo = Provider.of<ChatRepository>(
+                                    context,
+                                    listen: false,
+                                  );
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChangeNotifierProvider(
+                                        create: (_) =>
+                                            ChatViewModel(chatRepo, chat),
+                                        child: ChatPage(chat: chat),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        )
+                      else
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            "No open chats at the moment.",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontStyle: FontStyle.italic,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

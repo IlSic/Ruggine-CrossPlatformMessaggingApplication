@@ -15,8 +15,20 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   List<Message> _messages = [];
-
   List<Message> get messages => _messages;
+
+  List<User> _invitableUsers = [];
+  List<User> get invitableUsers => _invitableUsers;
+
+  Future<void> loadInvitableUsers() async {
+    await model.getInvitableUsers(chat.id);
+    _invitableUsers = model.invitableUsers;
+    notifyListeners();
+  }
+
+  Future<void> sendInvites(List<int> userIds) async {
+    await model.createInvitations(chat.id, userIds);
+  }
 
   Future<void> loadMessages() async {
     await model.loadMessagesForChat(chat.id);
@@ -61,10 +73,20 @@ class ChatPage extends StatelessWidget {
               const Text("Ruggine Online Chat", style: TextStyle(fontSize: 18)),
               Text(
                 chat.name ?? "Unnamed Chat",
-                style: TextStyle(fontSize: 16, color: Colors.black87),
+                style: const TextStyle(fontSize: 16, color: Colors.black87),
               ),
             ],
           ),
+          actions: [
+            if (chat.type == 'group')
+              Consumer<ChatViewModel>(
+                builder: (context, vm, _) => IconButton(
+                  icon: const Icon(Icons.person_add),
+                  tooltip: "Invite users",
+                  onPressed: () => _showInviteDialog(context, vm),
+                ),
+              ),
+          ],
         ),
         body: Consumer<ChatViewModel>(
           builder: (context, viewModel, _) {
@@ -106,7 +128,7 @@ class ChatPage extends StatelessWidget {
                                   : CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'User ${msg.senderUsername}',
+                                  msg.senderUsername,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
@@ -148,6 +170,75 @@ class ChatPage extends StatelessWidget {
   String _formatTime(DateTime dt) {
     return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
   }
+}
+
+// Function to handle the invitation of new users in the chat group
+void _showInviteDialog(BuildContext context, ChatViewModel vm) async {
+  await vm.loadInvitableUsers();
+  final users = vm.invitableUsers;
+
+  final Set<int> selectedUserIds = {};
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text("Invite users"),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: users.length,
+              itemBuilder: (context, index) {
+                final user = users[index];
+                final isSelected = selectedUserIds.contains(user.id);
+
+                return CheckboxListTile(
+                  title: Text("${user.name} ${user.surname}"),
+                  value: isSelected,
+                  onChanged: (value) {
+                    setState(() {
+                      if (value == true) {
+                        selectedUserIds.add(user.id);
+                      } else {
+                        selectedUserIds.remove(user.id);
+                      }
+                    });
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (selectedUserIds.isNotEmpty) {
+                  try {
+                    await vm.sendInvites(selectedUserIds.toList());
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Invitations sent")),
+                    );
+                  } catch (e) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Error sending invites: $e")),
+                    );
+                  }
+                }
+              },
+              child: const Text("Invite"),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _MessageInput extends StatefulWidget {

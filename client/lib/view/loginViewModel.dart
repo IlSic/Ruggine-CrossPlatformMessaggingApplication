@@ -32,7 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
       bool success = await ApiService.login(email, password);
 
       if (success) {
-        // Login ok: vai alla home
+        // if the user entered the right credentials --> Go to home page
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextField(
                   controller: _emailController,
                   decoration: const InputDecoration(
-                    labelText: "Email",
+                    labelText: "Username",
                     border: OutlineInputBorder(),
                   ),
                 ),

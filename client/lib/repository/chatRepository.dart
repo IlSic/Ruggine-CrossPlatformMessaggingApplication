@@ -15,6 +15,8 @@ class ChatRepository extends ChangeNotifier{
   List<Message> _messages = [];
   List<User> _users = [];
   List<Invitation> _invitations = [];
+  List<User> _invitableUsers = [];
+  List<User> get invitableUsers => _invitableUsers;
 
   // Map of messages given chat ids
   final Map<int, List<Message>> _chatMessages = {};
@@ -80,7 +82,6 @@ class ChatRepository extends ChangeNotifier{
     _invitations = invitationsData;
   }
 
-
   /// Create a new chat --> Input users id and boolean to distinguish between group chat or not
   Future<void> createChat(String name, List<int> ids, bool isGroup) async {
     await ApiService.createChat(name, ids, isGroup);
@@ -128,10 +129,13 @@ class ChatRepository extends ChangeNotifier{
   }
 
   /// Create a new invite to a chat
-  Future<Invitation> createInvitation(Invitation invitation) async {
-    final inv = await ApiService.createInvitation(invitation);
-    _invitations.add(inv);
-    return inv;
+  Future<void> createInvitations(int chatId, List<int> userIds) async {
+    await ApiService.createInvitations(chatId, userIds);
+  }
+
+  /// Load users that can be invited to this chat (excludes already invited/present)
+  Future<void> getInvitableUsers(int chatId) async {
+    _invitableUsers = await ApiService.getInvitableUsers(chatId);
   }
 
   /// Accept an invitation

@@ -223,7 +223,10 @@ class _HomePageState extends State<HomePage> {
                                   child: const NewChatPage(),
                                 ),
                               ),
-                            );
+                            ).then((_) {
+                              final userId = 1; //TODO HARDCODED
+                              context.read<HomeViewModel>().loadChats(userId);
+                            });
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,

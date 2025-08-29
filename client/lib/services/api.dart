@@ -53,7 +53,6 @@ class ApiService {
       options: Options(contentType: Headers.jsonContentType),
     );
 
-    print(response.statusCode);
     if (response.statusCode == 200 || response.statusCode == 201) {
       return fromJson(response.data);
     } else {
@@ -94,14 +93,14 @@ class ApiService {
   // POST a new chat to the backend database
   static Future<void> createChat(String name, List<int> ids, bool isGroup) async {
     final body = {
-      "name": isGroup ? name : null,
+      "name": isGroup ? name : "null",
       "is_group": isGroup ? 1 : 0,
       "user_ids": ids,
     };
 
     try {
       final response = await _dio.post(
-        '/chats/new',
+        '/chats',
         data: body,
         options: Options(contentType: Headers.jsonContentType),
       );

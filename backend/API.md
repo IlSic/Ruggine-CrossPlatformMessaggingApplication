@@ -92,7 +92,7 @@ Response:
 
 URL:  `/api/invites/{invite_id}`
 
-HTTP Method: DELTE  
+HTTP Method: DELETE  
 
 Description: Decline and delete the invite identified by `invite_id`
 
@@ -211,7 +211,6 @@ Response:
       "username": "daddarev",
       "name": "Davide",
       "surname": "Reverberi",
-      "password": "sidonnacurami",
       "age": 23
     },
     ...
@@ -236,7 +235,7 @@ Request body:
 Response: 
 
 - `201 Created`: Success
-- `400 Generic validation errors` - Cannot create the invitation
+- `404 Not Found` - Wrong chat_id
 - `503 Unable to create new chat` - DB or server errore to retrieve invitations` - Server error
 
 ## EndPoints ##

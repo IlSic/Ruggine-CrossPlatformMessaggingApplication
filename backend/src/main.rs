@@ -3,10 +3,10 @@ pub mod routes;
 pub mod schema;
 pub mod models;
 pub mod db;
-
 pub mod ops;
 mod dto;
 mod middlewares;
+mod logger;
 
 use actix_session::SessionMiddleware;
 use actix_session::storage::CookieSessionStore;
@@ -24,15 +24,20 @@ use crate::routes::{auth, chats, users, invites};
 use r2d2_sqlite::SqliteConnectionManager;
 use env_logger;
 use log::LevelFilter;
+use crate::logger::start_cpu_logger;
 use crate::middlewares::auth::AuthMiddleware;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    tokio::spawn(async {
+        start_cpu_logger().await;
+    });
 
+/*
     env_logger::Builder::new()
         .filter_level(LevelFilter::Debug)
         .init();
-
+*/
     // DB connection
     let pool = create_pool();
 

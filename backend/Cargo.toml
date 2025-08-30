@@ -15,8 +15,12 @@ libsqlite3-sys = { version = "0.35", features = ["bundled"] }
 r2d2 = "0.8.10"
 r2d2_sqlite = "0.31.0"
 env_logger = "0.11.8"
+tokio = { version = "1", features = ["full"] }
+simplelog = "0.12"
 log = "0.4.27"
 thiserror = "2.0.16"
 futures-util = "0.3.31"
 argon2 = "0.5.3"
 hex = "0.4.3"
+sysinfo = "0.37.0"
+flexi_logger = "0.28"  # handles log rotation cross-platform

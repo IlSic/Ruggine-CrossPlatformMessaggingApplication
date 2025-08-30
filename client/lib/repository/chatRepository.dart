@@ -12,7 +12,6 @@ import '../services/webSocket.dart';
 class ChatRepository extends ChangeNotifier{
 
   List<Chat> _chats = [];
-  List<Message> _messages = [];
   List<User> _users = [];
   List<Invitation> _invitations = [];
   List<User> _invitableUsers = [];
@@ -20,6 +19,9 @@ class ChatRepository extends ChangeNotifier{
 
   // Map of messages given chat ids
   final Map<int, List<Message>> _chatMessages = {};
+
+  // All the messages of the chat that is currently shown to the user in the chat screen
+  List<Message> _messages = [];
 
   // --- WEB SERVER SOCKET FEATURES ---
   // Reference to the web socket service
@@ -65,20 +67,19 @@ class ChatRepository extends ChangeNotifier{
 
   // Expose all the messages given a specific chat id
   List<Message> getMessagesForChat(int chatId) {
-    //return List.unmodifiable(_chatMessages[chatId] ?? []);
-    return List.unmodifiable(_messages);
+    return List.unmodifiable(_chatMessages[chatId] ?? []);
   }
 
   // --- CHAT ---
 
   /// Load all the chats given the user
-  Future<void> loadChatsForUser(int userId) async {
-    final chatsData = await ApiService.getChatsForUser(userId);
+  Future<void> loadChatsForUser() async {
+    final chatsData = await ApiService.getChatsForUser();
     _chats = chatsData;
   }
 
-  Future<void> loadInvitationsForUser(int userId) async {
-    final invitationsData = await ApiService.getInvitationsForUser(userId);
+  Future<void> loadInvitationsForUser() async {
+    final invitationsData = await ApiService.getInvitationsForUser();
     _invitations = invitationsData;
   }
 
@@ -91,20 +92,8 @@ class ChatRepository extends ChangeNotifier{
 
   /// Load all the messages of a specified chat
   Future<void> loadMessagesForChat(int chatId) async {
-    //final messagesData = await ApiService.loadMessagesForChat(chatId);
-    //Mockd ata:
-    _messages = [  //TODO HARDCODED MESSAGES
-      Message(id: 1, chatId: chatId, senderUsername: "daddarev", content: 'Ciao a tutti!', timestamp: DateTime.now().subtract(const Duration(minutes: 10))),
-      Message(id: 2, chatId: chatId, senderUsername: "ilsic", content: 'Ehi, come va?', timestamp: DateTime.now().subtract(const Duration(minutes: 9))),
-      Message(id: 3, chatId: chatId, senderUsername: "pietroj", content: 'Tutto bene, grazie!', timestamp: DateTime.now().subtract(const Duration(minutes: 8))),
-      Message(id: 4, chatId: chatId, senderUsername: "daddarev", content: 'Avete visto il nuovo progetto?', timestamp: DateTime.now().subtract(const Duration(minutes: 7))),
-      Message(id: 5, chatId: chatId, senderUsername: "ilsic", content: 'Sì, molto interessante!', timestamp: DateTime.now().subtract(const Duration(minutes: 6))),
-      Message(id: 6, chatId: chatId, senderUsername: "pietroj", content: 'Mi piace l’idea!', timestamp: DateTime.now().subtract(const Duration(minutes: 5))),
-      Message(id: 7, chatId: chatId, senderUsername: "daddarev", content: 'Possiamo iniziare domani?', timestamp: DateTime.now().subtract(const Duration(minutes: 4))),
-      Message(id: 8, chatId: chatId, senderUsername: "ilsic", content: 'Per me va bene.', timestamp: DateTime.now().subtract(const Duration(minutes: 3))),
-      Message(id: 9, chatId: chatId, senderUsername: "pietroj", content: 'Anche per me.', timestamp: DateTime.now().subtract(const Duration(minutes: 2))),
-      Message(id: 10, chatId: chatId, senderUsername: "daddarev", content: 'Perfetto, allora ci aggiorniamo domani!', timestamp: DateTime.now().subtract(const Duration(minutes: 1))),
-    ];
+    final messagesData = await ApiService.loadMessagesForChat(chatId);
+    _messages = messagesData;
   }
 
   /// Add a new message to the local data structure of messages (using web socket) //TODO
@@ -124,7 +113,7 @@ class ChatRepository extends ChangeNotifier{
 
   /// Load all the invitations to a specific chat (given the Id)
   Future<void> loadInvitationsForChat(int chatId) async {
-    final invitesData = await ApiService.getInvitationsForUser(chatId);
+    final invitesData = await ApiService.getInvitationsForUser();
     _invitations = invitesData;
   }
 

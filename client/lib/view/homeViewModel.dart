@@ -27,11 +27,11 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   // Load user's invitations and chats with last message received
-  Future<void> loadChats(int userId) async {
-    await _repo.loadInvitationsForUser(userId); // load invitations
+  Future<void> loadChats() async {
+    await _repo.loadInvitationsForUser(); // load invitations
     _invitations = List<Invitation>.from(_repo.invitations);
 
-    await _repo.loadChatsForUser(userId); // load chats
+    await _repo.loadChatsForUser(); // load chats
     _chats = List<Chat>.from(_repo.chats);
 
     // For each of the chats load the last message and save it in _lastMessages data structure
@@ -53,7 +53,7 @@ class HomeViewModel extends ChangeNotifier {
     _invitations.removeWhere((inv) => inv.id == invitation.id);
 
     // Load again the screen with the updated chats and invitations
-    await loadChats(1); //TODO --> HARDCODED USER
+    await loadChats();
     notifyListeners();
   }
 
@@ -70,6 +70,8 @@ class HomeViewModel extends ChangeNotifier {
   void _onRepoUpdated() {
     // Update last messages every time something is received
     for (var chat in _chats) {
+      // TODO Se non si possono recuperare i messaggi dalla socket, trova un meccanismo
+      // per mostrare solo l'ultimo messaggio
       final messages = _repo.getMessagesForChat(chat.id);
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
@@ -92,7 +94,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final homeVM = Provider.of<HomeViewModel>(context, listen: false);
-      homeVM.loadChats(1); // <-- change the hardcoded ID TODO
+      homeVM.loadChats();
     });
   }
 
@@ -148,7 +150,7 @@ class _HomePageState extends State<HomePage> {
                                   color: Colors.orange,
                                 ),
                                 title: Text(
-                                  invitation.chatId.toString() ??
+                                  invitation.chatName.toString() ??
                                       "Unnamed Chat",
                                 ),
                                 subtitle: const Text(
@@ -224,8 +226,7 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                             ).then((_) {
-                              final userId = 1; //TODO HARDCODED
-                              context.read<HomeViewModel>().loadChats(userId);
+                              context.read<HomeViewModel>().loadChats();
                             });
                           },
                           style: ElevatedButton.styleFrom(

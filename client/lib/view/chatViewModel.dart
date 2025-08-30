@@ -32,12 +32,12 @@ class ChatViewModel extends ChangeNotifier {
 
   Future<void> loadMessages() async {
     await model.loadMessagesForChat(chat.id);
-    _messages = model.getMessagesForChat(chat.id);
+    _messages = model.messages;
     notifyListeners();
   }
 
   void _onMessagesUpdated() {
-    final updatedMessages = model.getMessagesForChat(chat.id);
+    final updatedMessages = model.messages;
     if (updatedMessages.length != _messages.length) {
       _messages = updatedMessages;
       notifyListeners();
@@ -59,7 +59,6 @@ class ChatPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chatRepo = Provider.of<ChatRepository>(context, listen: false);
-    final currentUserId = 1; // TODO: Per ora hardcodede
     final currentUsername = "daddarev"; //TODO hardoced
 
     return ChangeNotifierProvider(

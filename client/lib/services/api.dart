@@ -9,6 +9,9 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
 import 'package:client/models/models.dart';
 
+// Change this to change the number of historical messages to be displayed in the chat screen
+int numMessages = 10;  // CONSTANT for the moment
+
 // Business logic to handle API calls
 // For Android emulator: http://10.0.2.2:8080/api
 // For Windows: http://127.0.0.1:8080/api
@@ -32,7 +35,7 @@ class ApiService {
       ) async {
     final response = await _dio.get('/$endpoint');
 
-    print(response.statusCode);
+    print(response.statusCode); //TODO Remove this after testing is completed
     if (response.statusCode == 200) {
       final List jsonList = response.data;
       return jsonList.map((jsonItem) => fromJson(jsonItem)).toList();
@@ -86,7 +89,7 @@ class ApiService {
   // --- CHAT ---
 
   // GET all the chats of the logged user
-  static Future<List<Chat>> getChatsForUser(int userId) {
+  static Future<List<Chat>> getChatsForUser() {
     return _getList('chats', (json) => Chat.fromJson(json));
   }
 
@@ -121,9 +124,10 @@ class ApiService {
 
   // --- MESSAGES ---
 
-  // GET all the messages of a specific chat
+  // GET the last [numMessages] messages of a specific chat
   static Future<List<Message>> loadMessagesForChat(int chatId) {
-    return _getList('$chatId/messages', (json) => Message.fromJson(json));
+    final endpoint = 'chats/$chatId/messages/$numMessages';
+    return _getList(endpoint, (json) => Message.fromJson(json));
   }
 
   // --- USERS ---
@@ -136,32 +140,35 @@ class ApiService {
   // --- INVITATIONS ---
 
   // GET all the invitations for the logged user
-  static Future<List<Invitation>> getInvitationsForUser(int userId) {
+  static Future<List<Invitation>> getInvitationsForUser() {
     return _getList('invites', (json) => Invitation.fromJson(json));
   }
 
-  // PUT to accept or accept an invitation to join a chat
+  // PATCH to accept an invitation, given the invitation id
   static Future<void> acceptInvitation(int inviteId) async {
-    await _sendInvitationResponse(inviteId, 1);
-  }
-
-  // PUT to refuse an invitation
-  static Future<void> declineInvitation(int inviteId) async {
-    await _sendInvitationResponse(inviteId, 0);
-  }
-
-  // Helper method to send the PUT for accepting/refusing an invitation
-  static Future<void> _sendInvitationResponse(int inviteId, int status) async {
-    final response = await _dio.put(
-      '/$inviteId',
-      data: {'status': status},
+    final response = await _dio.patch(
+      '/invites/$inviteId',
       options: Options(contentType: Headers.jsonContentType),
     );
-
     if (response.statusCode == 204) {
       return;
-    } else if (response.statusCode == 503) {
-      throw Exception('Server validation error');
+    } else if (response.statusCode == 404) {
+      throw Exception('Invitation not found');
+    } else {
+      throw Exception('Server error: ${response.statusCode} - ${response.data}');
+    }
+  }
+
+  // DELETE to decline an invitation, given the invitation id
+  static Future<void> declineInvitation(int inviteId) async {
+    final response = await _dio.delete(
+      '/invites/$inviteId',
+      options: Options(contentType: Headers.jsonContentType),
+    );
+    if (response.statusCode == 204) {
+      return;
+    } else if (response.statusCode == 404) {
+      throw Exception('Invitation not found');
     } else {
       throw Exception('Server error: ${response.statusCode} - ${response.data}');
     }

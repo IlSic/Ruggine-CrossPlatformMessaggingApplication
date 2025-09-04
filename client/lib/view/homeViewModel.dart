@@ -27,7 +27,10 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   // Load user's invitations and chats with last message received
-  Future<void> loadChats() async {
+  Future<void> loadHomePage() async {
+
+    await _repo.loadLoggedUserData(); // load user data to update ChatRepository
+
     await _repo.loadInvitationsForUser(); // load invitations
     _invitations = List<Invitation>.from(_repo.invitations);
 
@@ -53,7 +56,7 @@ class HomeViewModel extends ChangeNotifier {
     _invitations.removeWhere((inv) => inv.id == invitation.id);
 
     // Load again the screen with the updated chats and invitations
-    await loadChats();
+    await loadHomePage();
     notifyListeners();
   }
 
@@ -94,7 +97,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final homeVM = Provider.of<HomeViewModel>(context, listen: false);
-      homeVM.loadChats();
+      homeVM.loadHomePage();
     });
   }
 
@@ -226,7 +229,7 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                             ).then((_) {
-                              context.read<HomeViewModel>().loadChats();
+                              context.read<HomeViewModel>().loadHomePage();
                             });
                           },
                           style: ElevatedButton.styleFrom(

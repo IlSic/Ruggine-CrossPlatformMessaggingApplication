@@ -64,6 +64,7 @@ class ApiService {
   }
 
   // --- LOGIN ---
+
   // Function to perform login, given user credentials
   static Future<bool> login(String username, String password) async {
     try {
@@ -83,6 +84,20 @@ class ApiService {
     } catch (e) {
       print('Login error: $e');
       return false;
+    }
+  }
+
+  // GET the info of the logged user
+  static Future<User> loadLoggedUserData() async {
+    final response = await _dio.get('/auth/me');
+
+    if (response.statusCode == 200) {
+      final json = response.data as Map<String, dynamic>;
+      return User.fromJson(json);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: invalid credentials');
+    } else {
+      throw Exception('Failed to load user data');
     }
   }
 

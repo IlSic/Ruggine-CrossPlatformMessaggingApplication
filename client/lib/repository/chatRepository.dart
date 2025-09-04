@@ -11,16 +11,19 @@ import '../services/webSocket.dart';
 // BUSINESS LOGIC:
 class ChatRepository extends ChangeNotifier{
 
+  // Data lists
   List<Chat> _chats = [];
   List<User> _users = [];
   List<Invitation> _invitations = [];
   List<User> _invitableUsers = [];
-  List<User> get invitableUsers => _invitableUsers;
 
-  // Map of messages given chat ids
+  // Logged user information's
+  int? _loggedUserId;  //TODO Hardcoded for the moment
+
+  // Map of messages given chat ids --> For HOME screen
   final Map<int, List<Message>> _chatMessages = {};
 
-  // All the messages of the chat that is currently shown to the user in the chat screen
+  // All the messages of the chat that is currently shown to the user --> For CHAT screen
   List<Message> _messages = [];
 
   // --- WEB SERVER SOCKET FEATURES ---
@@ -36,6 +39,12 @@ class ChatRepository extends ChangeNotifier{
       _chatMessages[chat.id] = [];
       _wsService.connectToChat(chat.id);
     }
+  }
+
+  // Function to get the authenticated user credentials
+  Future<void> loadLoggedUserData() async {
+    User tempUser = await ApiService.loadLoggedUserData();
+    _loggedUserId = tempUser.id;
   }
 
   // Callback to handle all the messages arrived in the channel stream
@@ -64,6 +73,8 @@ class ChatRepository extends ChangeNotifier{
   List<Message> get messages => List.unmodifiable(_messages);
   List<User> get users => List.unmodifiable(_users);
   List<Invitation> get invitations => List.unmodifiable(_invitations);
+  List<User> get invitableUsers => _invitableUsers;
+  int? get loggedUserId => _loggedUserId;
 
   // Expose all the messages given a specific chat id
   List<Message> getMessagesForChat(int chatId) {

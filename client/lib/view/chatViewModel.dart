@@ -59,7 +59,7 @@ class ChatPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chatRepo = Provider.of<ChatRepository>(context, listen: false);
-    final currentUsername = "daddarev"; //TODO hardoced
+    final currentUsername = "daverberi"; //TODO hardoced
 
     return ChangeNotifierProvider(
       create: (_) => ChatViewModel(chatRepo, chat),
@@ -102,7 +102,8 @@ class ChatPage extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
-                        final msg = messages[messages.length - 1 - index];
+                        //final msg = messages[messages.length - 1 - index];
+                        final msg = messages[index];
                         final isMine = msg.senderUsername == currentUsername;
 
                         return Align(

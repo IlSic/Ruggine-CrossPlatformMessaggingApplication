@@ -12,6 +12,7 @@ use actix_session::SessionMiddleware;
 use actix_session::storage::CookieSessionStore;
 use actix_web::{web, App, HttpResponse, HttpServer, Responder};
 use actix_web::cookie::Key;
+use actix_web::middleware::Logger;
 use diesel::SqliteConnection;
 use r2d2::Pool;
 use crate::db::{create_pool, establish_connection};
@@ -40,6 +41,7 @@ async fn main() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
+            .wrap(Logger::default())
             .wrap(SessionMiddleware::new(
                 CookieSessionStore::default(),
                 secret_key.clone()

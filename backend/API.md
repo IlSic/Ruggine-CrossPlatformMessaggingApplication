@@ -21,6 +21,29 @@ Response:
 - `401 Unauthorized` - login failed, invalid credentials
 
 
+### 🔸 __Get user's info__
+
+URL:  `/api/auth/me`
+
+HTTP Method: GET
+
+Description: Retrieve all the information about the logged user
+
+Response:
+- `200 Ok` - returns the JSON object:
+
+  ```json
+  {
+    "id": 1,
+    "username": "daverberi",
+    "name": "Davide",
+    "surname": "Reverberi",
+    "age": 23
+  }  
+  ```
+- `401 Unauthorized` - login failed, invalid credentials
+
+
 ## Home Screen ##
 
 ### 🔸 __Get user's chats__

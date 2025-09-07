@@ -80,17 +80,36 @@ pub fn create_private_chat(conn: &mut SqliteConnection, title: String, creator_i
 }
 
 pub fn get_chat_members(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<User>> {
+
+    // Partecipanti: quelli invitati che hanno accettato
     let mut participants: Vec<User> = users::table
         .inner_join(invites::table.on(invites::receiver.eq(users::id)))
         .filter(invites::id_chat.eq(chat_id))
         .filter(invites::pending.eq(false))
         .select(users::all_columns)
         .load(conn)?;
-    let mut creator = get_chat_members(conn, chat_id)?;
-    participants.append(&mut creator);
+
+    // Aggiungi anche il creatore (una sola riga, assumiamo)
+    if let Some(creator) = get_chat_creator(conn, chat_id)? {
+        participants.push(creator);
+    }
 
     Ok(participants)
 }
+
+
+
+pub fn get_chat_creator(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Option<User>> {
+
+    // Supponiamo che la tabella `chats` abbia `id` e `creator_id`
+    users::table
+        .inner_join(chats::table.on(chats::creator.eq(users::id)))
+        .filter(chats::id.eq(chat_id))
+        .select(users::all_columns)
+        .first::<User>(conn)
+        .optional()
+}
+
 
 pub fn get_chat_by_name(conn: &mut SqliteConnection, uname: String) -> QueryResult<Chat> {
     chats::table

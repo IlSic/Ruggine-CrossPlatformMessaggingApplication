@@ -263,19 +263,26 @@ Response:
 
 ## EndPoints ##
 
-Da fare quando avremo creato gli endpoint con websocket.
+### 🔸 __Open WebSocket connection to chat__
 
-ENDPOINT della webSocket data la chat ID
-Per mandare messaggi (Sostituisce il /message)
+URL: `/ws`
 
-- Endpoint per la chat privata:
+Protocol: WebSocket (`ws://` or `wss://`), url finale (`ws://127.0.0.1:8080/w`)
 
-"example/endpoint/chat_id"
+Description: Opens a persistent WebSocket connection with the server.  
+This is used for real-time chat message exchange (sending and receiving messages in real time).  
+Authentication is handled via session cookie, and the user must be logged in.
 
-- Endpoint chat di gruppo
+Request headers:
+- `Cookie: id=<session-cookie>` – same as the cookie returned during login
 
-"example/endpoint/chat_id"
-
+Message format (JSON):
+```json
+{
+  "chat_id": 1,
+  "text": "Ciao a tutti!"
+}
+```
 
 
 

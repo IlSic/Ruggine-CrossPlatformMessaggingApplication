@@ -1,3 +1,4 @@
+use serde::Deserialize;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
 pub struct MessageWithUsername {
@@ -7,4 +8,11 @@ pub struct MessageWithUsername {
     pub content: Option<String>,
     pub created_at: Option<chrono::NaiveDateTime>,
     pub username: String,
+}
+
+
+#[derive(Deserialize, Debug)]
+pub struct IncomingMessage {
+    pub chat_id: i32,
+    pub text: String
 }

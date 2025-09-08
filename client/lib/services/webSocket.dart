@@ -1,68 +1,88 @@
 // Ruggine by G60
 
+import 'dart:convert';
+
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/status.dart' as status;
 
+import '../models/models.dart';
+
 // Callback to handle all the messages arrived in the channel stream
-typedef OnMessageCallback = void Function(int chatId, dynamic message);
+typedef OnMessageCallback = void Function(int chatId, Message message);
 
 // Service to handle the web socket stream
 // Used by ChatRepository to provide to UI the user information's regarding the open chats
 class WebSocketService {
 
-  // List of all the channels
-  final Map<int, WebSocketChannel> _channels = {};
+  // WebSocket features
+  final String socketUrl = 'ws://127.0.0.1:8080/w';
+  late final WebSocketChannel _channel;
   late OnMessageCallback onMessage;
+
+  bool _isConnected = false;
 
   WebSocketService({required this.onMessage});
 
-  // Function to connect to a specific chat, given his id
-  void connectToChat(int chatId) {
-    if (_channels.containsKey(chatId)) return;
+  // Function to connect to the global web socket of the application
+  void connect() {
+    if (_isConnected) return;
 
-    final channel = WebSocketChannel.connect(
-      Uri.parse('wss://myserver.com/ws/chat/$chatId'), //TODO CHANGE THIS WITH SERVER
-    );
+    _channel = WebSocketChannel.connect(Uri.parse(socketUrl));
+    _isConnected = true;
 
-    _channels[chatId] = channel;
-
-    channel.stream.listen(
+    // When a message is received, we parse the new message into a Message entity.
+    _channel.stream.listen(
           (data) {
-        print("Message received on $chatId: $data");  // Remove this log?
-        onMessage(chatId, data);
+        print('Received message: $data'); // TODO: Rimuovi log in produzione
+
+        try {
+          final decoded = jsonDecode(data);
+          final message = Message.fromJson(decoded);
+
+          final int chatId = message.chatId;
+
+          onMessage(chatId, message);
+        } catch (e) {
+          print('Parsing error in web socket connection: $e');
+        }
       },
-      onError: (e) => print("Error on chat $chatId: $e"),
-      onDone: () => print("WebSocket closed for $chatId"),
+      onError: (e) { // if a fatal error occurs
+        print('WebSocket generic error: $e');
+        _isConnected = false;
+      },
+      onDone: () {  // if the server closes the connection
+        print('Closed WebSocket.');
+        _isConnected = false;
+      },
     );
   }
 
   // Send a new message to the corresponding chat id channel
-  void sendMessage(int chatId, String message) {
-    final channel = _channels[chatId];
-    if (channel != null) {
-      print("Sending message to $chatId: $message"); // Remove this log?
-      channel.sink.add(message);
-    } else {
-      print("No WebSocket connection for chat $chatId");
+  void sendMessage(int chatId, String text) {
+    if (!_isConnected) {
+      print('Web Socket not connected. Impossible to send the message');
+      return;
+    }
+
+    final message = jsonEncode({
+      'chat_id': chatId,
+      'text': text,
+    });
+
+    print('Sending message: $message');
+    _channel.sink.add(message);
+  }
+
+  // Close the connection
+  void disconnect() {
+    if (_isConnected) {
+      _channel.sink.close(status.goingAway);
+      _isConnected = false;
     }
   }
 
-  // Close the connection to all the open web sockets
-  void disconnectAll() {
-    for (var channel in _channels.values) {
-      channel.sink.close(status.goingAway);
-    }
-    _channels.clear();
-  }
-
-  // Close a specific chat, given the id provided in input
-  void disconnectChat(String chatId) {
-    final channel = _channels[chatId];
-    if (channel != null) {
-      channel.sink.close(status.goingAway);
-      _channels.remove(chatId);
-    }
-  }
+  // Returns the state of the connection
+  bool isConnected() => _isConnected;
 }
 
 

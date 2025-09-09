@@ -18,13 +18,13 @@ class ChatRepository extends ChangeNotifier{
   List<User> _invitableUsers = [];
 
   // Logged user information's
-  int? _loggedUserId;  //TODO Hardcoded for the moment
+  int? _loggedUserId;
 
   // Map of messages given chat ids --> For HOME screen
   final Map<int, List<Message>> _chatMessages = {};
 
   // All the messages of the chat that is currently shown to the user --> For CHAT screen
-  List<Message> _messages = [];
+  List<Message> _messages = [];  //TODO RIDONDANTE!?!?
 
   // --- WEB SERVER SOCKET FEATURES ---
   // Reference to the web socket service
@@ -33,38 +33,27 @@ class ChatRepository extends ChangeNotifier{
     _wsService.onMessage = _onMessageReceived;
   }
 
-  // Connect to all chats
+  /// Connect to all chats
   Future<void> connectToAllChats() async {
-    for (var chat in _chats) {
-      _chatMessages[chat.id] = [];
-      _wsService.connectToChat(chat.id);
-    }
+    _wsService.connect();
   }
 
-  // Function to get the authenticated user credentials
-  Future<void> loadLoggedUserData() async {
-    User tempUser = await ApiService.loadLoggedUserData();
-    _loggedUserId = tempUser.id;
-  }
-
-  // Callback to handle all the messages arrived in the channel stream
+  /// Callback to handle all the messages arrived in the channel stream
   // It updates the _chatMessages
-  void _onMessageReceived(int chatId, dynamic raw) {
+  void _onMessageReceived(int chatId, Message message) {
     try {
-      final data = jsonDecode(raw);
-      final message = Message.fromJson(data);  //TODO Add checkers
       _chatMessages[chatId]?.add(message);
-      _messages.add(message); // OPTIONAL (CHECK)
       notifyListeners();
     } catch (e) {
-      print("Error in parsing the received message $chatId: $e");
+      print("Error while handling the message for chat $chatId: $e");
     }
   }
 
+  /// Send the new message on the websocket and update the local list
   void sendMessage(Message message) {
-    _wsService.sendMessage(message.chatId, jsonEncode(message.toJson()));
+    _wsService.sendMessage(message.chatId, message.content);  // Send message on the web socket stream
     _chatMessages[message.chatId]?.add(message);
-    _messages.add(message); // OPTIONAL (CHECK)
+    notifyListeners();
   }
   // ---------------------------------
 
@@ -76,9 +65,15 @@ class ChatRepository extends ChangeNotifier{
   List<User> get invitableUsers => _invitableUsers;
   int? get loggedUserId => _loggedUserId;
 
-  // Expose all the messages given a specific chat id
+  /// Expose all the messages given a specific chat id
   List<Message> getMessagesForChat(int chatId) {
     return List.unmodifiable(_chatMessages[chatId] ?? []);
+  }
+
+  /// Function to get the authenticated user credentials
+  Future<void> loadLoggedUserData() async {
+    User tempUser = await ApiService.loadLoggedUserData();
+    _loggedUserId = tempUser.id;
   }
 
   // --- CHAT ---

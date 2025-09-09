@@ -13,7 +13,6 @@ class HomeViewModel extends ChangeNotifier {
   List<Chat> get chats => _chats;
 
   List<Invitation> _invitations = [];
-
   List<Invitation> get invitations => _invitations;
 
   // Map to handle all the last messages of the chats, given chat ids
@@ -27,6 +26,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   // Load user's invitations and chats with last message received
+  // Connect to the global websocket of the application
   Future<void> loadHomePage() async {
 
     await _repo.loadLoggedUserData(); // load user data to update ChatRepository
@@ -37,15 +37,14 @@ class HomeViewModel extends ChangeNotifier {
     await _repo.loadChatsForUser(); // load chats
     _chats = List<Chat>.from(_repo.chats);
 
-    // For each of the chats load the last message and save it in _lastMessages data structure
+    // For each of the chats, load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
-      final messages =
-          List.empty(); //TODO get the last message from the "last_message" field
+      final messages = List.empty(); //TODO get the last message from the "last_message" field
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
-    await _repo.connectToAllChats(); // Connect to the websocket of each chat to get new updates (messages)
+    await _repo.connectToAllChats(); // Connect to the global websocket of each chat to get new updates (messages)
     notifyListeners();
   }
 
@@ -73,13 +72,12 @@ class HomeViewModel extends ChangeNotifier {
   void _onRepoUpdated() {
     // Update last messages every time something is received
     for (var chat in _chats) {
-      // TODO Se non si possono recuperare i messaggi dalla socket, trova un meccanismo
-      // per mostrare solo l'ultimo messaggio
       final messages = _repo.getMessagesForChat(chat.id);
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
+    //TODO Fai la gestione per far comparire un eventuale notifica, se l'ultimo messaggio non è ancora stato visualizzato
     notifyListeners();
   }
 }

@@ -289,7 +289,7 @@ Message format (JSON) Server -> Client:
 {
   "id_chat": 1,
   "id_sender": 1,
-  "text": "Ciao a tutti!",
+  "content": "Ciao a tutti!",
   "created_at":"2025-09-09T11:08:10.258110400",
   "username":"daverberi"
 }

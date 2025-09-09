@@ -53,7 +53,7 @@ impl Handler<ChatMessage> for ChatServer {
 
         let id_chat = msg.id_chat;
         let id_sender = msg.id_sender;
-        let text = msg.text.clone();
+        let text = msg.content.clone();
         let created_at = chrono::Utc::now().naive_utc();
 
         // Spawn asincrono singolo
@@ -124,7 +124,7 @@ impl Handler<ChatMessage> for ChatServer {
                                 let _ = recipient.do_send(ChatMessage {
                                     id_chat,
                                     id_sender,
-                                    text: text.clone(),
+                                    content: text.clone(),
                                     created_at,
                                     username: user.username,
                                 });

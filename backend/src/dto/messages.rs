@@ -16,7 +16,7 @@ pub struct MessageWithUsername {
 pub struct ChatMessage {
     pub id_chat: i32,
     pub id_sender: i32,
-    pub text : String,
+    pub content: String,
     pub created_at: chrono::NaiveDateTime,
     pub username: String
 }

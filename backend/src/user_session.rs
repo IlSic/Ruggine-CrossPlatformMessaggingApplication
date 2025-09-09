@@ -43,7 +43,7 @@ impl StreamHandler<Result<ws::Message, ws::ProtocolError>> for UserSession {
                     let msg = ChatMessage {
                         id_chat: parsed.chat_id,
                         id_sender: self.user_id,
-                        text: parsed.text,
+                        content: parsed.text,
                         created_at: chrono::NaiveDateTime::from_timestamp(0, 0), // placeholder
                         username: String::new(), // placeholder
                     };

@@ -22,7 +22,7 @@ class Message {
 
   factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
-      id: json['id'],
+      id: json['id']  ?? -1,
       chatId: json['id_chat'],
       senderId: json['id_sender'],
       senderUsername: json['username'],
@@ -81,7 +81,7 @@ class User {
 // Class for chat (could be private or a group chat)
 class Chat {
   final int id;
-  final String name;
+  String name;
   final int creator;
   final String type;
   final DateTime creationDate;

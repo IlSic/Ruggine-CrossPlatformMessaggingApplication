@@ -2,10 +2,12 @@
 
 import 'dart:convert';
 
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:web_socket_channel/status.dart' as status;
 
 import '../models/models.dart';
+import 'api.dart';
 
 // Callback to handle all the messages arrived in the channel stream
 typedef OnMessageCallback = void Function(int chatId, Message message);
@@ -15,7 +17,7 @@ typedef OnMessageCallback = void Function(int chatId, Message message);
 class WebSocketService {
 
   // WebSocket features
-  final String socketUrl = 'ws://127.0.0.1:8080/w';
+  final String socketUrl = 'ws://127.0.0.1:8080/ws';
   late final WebSocketChannel _channel;
   late OnMessageCallback onMessage;
 
@@ -24,10 +26,27 @@ class WebSocketService {
   WebSocketService({required this.onMessage});
 
   // Function to connect to the global web socket of the application
-  void connect() {
+  Future<void> connect() async {
     if (_isConnected) return;
 
-    _channel = WebSocketChannel.connect(Uri.parse(socketUrl));
+    final uri = Uri.parse(socketUrl);
+
+    // Getting the session cookies from ApiService and listen for new updates
+    final cookies = await ApiService.cookieJar.loadForRequest(
+      Uri.parse('http://127.0.0.1:8080'),
+    );
+
+    // Creation of the header using the authentication cookie
+    final cookieHeader = cookies.map((c) => '${c.name}=${c.value}').join('; ');
+
+    // Connection with the ws using the header
+    _channel = IOWebSocketChannel.connect(
+      uri,
+      headers: {
+        'Cookie': cookieHeader,
+      },
+    );
+
     _isConnected = true;
 
     // When a message is received, we parse the new message into a Message entity.
@@ -37,8 +56,8 @@ class WebSocketService {
 
         try {
           final decoded = jsonDecode(data);
-          final message = Message.fromJson(decoded);
 
+          final message = Message.fromJson(decoded);  //TODO Risolvi il decode dei messaggi
           final int chatId = message.chatId;
 
           onMessage(chatId, message);

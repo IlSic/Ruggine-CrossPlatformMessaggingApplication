@@ -11,6 +11,7 @@ class ChatViewModel extends ChangeNotifier {
   // Constructor
   ChatViewModel(this.model, this.chat) {
     loadMessages(); // Load messages when starting the screen
+    model.updateOpenChatId(chat.id);
     model.addListener(_onMessagesUpdated); //TODO per websocket
   }
 
@@ -59,7 +60,6 @@ class ChatPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chatRepo = Provider.of<ChatRepository>(context, listen: false);
-    final currentUsername = "daverberi"; //TODO hardoced
 
     return ChangeNotifierProvider(
       create: (_) => ChatViewModel(chatRepo, chat),
@@ -104,7 +104,7 @@ class ChatPage extends StatelessWidget {
                       itemBuilder: (context, index) {
                         //final msg = messages[messages.length - 1 - index];
                         final msg = messages[index];
-                        final isMine = msg.senderUsername == currentUsername;
+                        final isMine = msg.senderUsername == viewModel.model.loggedUsername;
 
                         return Align(
                           alignment: isMine
@@ -258,23 +258,26 @@ class _MessageInputState extends State<_MessageInput> {
     if (text.isEmpty) return;
 
     final viewModel = Provider.of<ChatViewModel>(context, listen: false);
-    final userId = 1; // TODO: prendi user dinamico
+    final chatId = widget.chat.id;
 
-    // Simulazione invio al repository
-    /*
+    final senderUsername = viewModel.model.loggedUsername!;
+    final senderUserId = viewModel.model.loggedUserId!;
+
+    // This entity is used by the UI to display the new entered message but it is different
+    // than the one that will be saved on the server
     final newMessage = Message(
-      id: DateTime.now().millisecondsSinceEpoch,
-      chatId: widget.chat.id,
-      createdAt: DateTime.now(),
-      text: text,
-      senderId: userId,
+      id: -1, // Placeholder --> Will be replaced by the server
+      chatId: chatId,
+      senderUsername: senderUsername,
+      senderId: senderUserId,
+      content: text,
+      timestamp: DateTime.now(),
     );
 
-    // Aggiorna direttamente (oppure chiama un metodo del repo/viewModel)
-    viewModel.model.addMessage(widget.chat.id, newMessage);
+    // Send the new message and update the local structure
+    viewModel.model.addMessage(newMessage);
 
-     */
-
+    // Empty the text box
     _controller.clear();
   }
 

@@ -23,6 +23,7 @@ class ApiService {
 
   static final Dio _dio = Dio(BaseOptions(baseUrl: baseUrl));
   static final CookieJar _cookieJar = CookieJar();
+  static CookieJar get cookieJar => _cookieJar;
 
   static void init() {
     _dio.interceptors.add(CookieManager(_cookieJar));
@@ -205,7 +206,7 @@ class ApiService {
     }
   }
 
-  // GET the users that can be invited to the specified chat (only he valid ones)
+  // GET the users that can be invited to the specified chat (only the valid ones)
   static Future<List<User>> getInvitableUsers(int chatId) {
     return _getList(
       'chats/$chatId/users_to_invite',

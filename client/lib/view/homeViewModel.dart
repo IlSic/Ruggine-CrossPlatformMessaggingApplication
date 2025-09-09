@@ -253,9 +253,7 @@ class _HomePageState extends State<HomePage> {
                           itemCount: chats.length,
                           itemBuilder: (context, index) {
                             final chat = chats[index];
-                            final lastMessage = homeVM.getLastMessageForChat(
-                              chat.id,
-                            );
+                            final lastMessage = homeVM.getLastMessageForChat(chat.id);
                             final hasNewMessage = lastMessage != null;
 
                             return Container(

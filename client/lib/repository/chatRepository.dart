@@ -17,8 +17,17 @@ class ChatRepository extends ChangeNotifier{
   List<Invitation> _invitations = [];
   List<User> _invitableUsers = [];
 
+  // Currently open chat in chat screen
+  int? openChatId;
+
+  void updateOpenChatId(int id){
+    messages.clear();
+    openChatId = id;
+  }
+
   // Logged user information's
   int? _loggedUserId;
+  String? _loggedUsername;
 
   // Map of messages given chat ids --> For HOME screen
   final Map<int, List<Message>> _chatMessages = {};
@@ -43,6 +52,12 @@ class ChatRepository extends ChangeNotifier{
   void _onMessageReceived(int chatId, Message message) {
     try {
       _chatMessages[chatId]?.add(message);
+
+      // If the chat id is the one shown in the chat screen, then add the message to the messages list
+      if (chatId == openChatId){
+        addMessage(message);
+      }
+
       notifyListeners();
     } catch (e) {
       print("Error while handling the message for chat $chatId: $e");
@@ -59,11 +74,12 @@ class ChatRepository extends ChangeNotifier{
 
   // --- GETTERS (readonly copies) ---
   List<Chat> get chats => List.unmodifiable(_chats);
-  List<Message> get messages => List.unmodifiable(_messages);
+  List<Message> get messages => _messages;
   List<User> get users => List.unmodifiable(_users);
   List<Invitation> get invitations => List.unmodifiable(_invitations);
   List<User> get invitableUsers => _invitableUsers;
   int? get loggedUserId => _loggedUserId;
+  String? get loggedUsername => _loggedUsername;
 
   /// Expose all the messages given a specific chat id
   List<Message> getMessagesForChat(int chatId) {
@@ -74,6 +90,8 @@ class ChatRepository extends ChangeNotifier{
   Future<void> loadLoggedUserData() async {
     User tempUser = await ApiService.loadLoggedUserData();
     _loggedUserId = tempUser.id;
+    _loggedUserId = tempUser.id;
+    _loggedUsername = tempUser.username;
   }
 
   // --- CHAT ---
@@ -81,6 +99,17 @@ class ChatRepository extends ChangeNotifier{
   /// Load all the chats given the user
   Future<void> loadChatsForUser() async {
     final chatsData = await ApiService.getChatsForUser();
+
+    // Change the name of the private chat considering the logged user
+    for (var chat in chatsData) {
+      if (chat.type == 'private') {
+        final participants = chat.name.split('-');
+        if (participants.length == 2) {
+          final otherUser = (participants[0] == _loggedUsername) ? participants[1] : participants[0];
+          chat.name = '$otherUser private chat';
+        }
+      }
+    }
     _chats = chatsData;
   }
 
@@ -105,6 +134,8 @@ class ChatRepository extends ChangeNotifier{
   /// Add a new message to the local data structure of messages (using web socket) //TODO
   void addMessage(Message message) {
     _messages.add(message);
+    _wsService.sendMessage(openChatId!, message.content);
+    notifyListeners();
   }
 
   // --- USER ---

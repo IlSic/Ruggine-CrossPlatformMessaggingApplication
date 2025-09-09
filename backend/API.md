@@ -21,6 +21,29 @@ Response:
 - `401 Unauthorized` - login failed, invalid credentials
 
 
+### 🔸 __Get user's info__
+
+URL:  `/api/auth/me`
+
+HTTP Method: GET
+
+Description: Retrieve all the information about the logged user
+
+Response:
+- `200 Ok` - returns the JSON object:
+
+  ```json
+  {
+    "id": 1,
+    "username": "daverberi",
+    "name": "Davide",
+    "surname": "Reverberi",
+    "age": 23
+  }  
+  ```
+- `401 Unauthorized` - login failed, invalid credentials
+
+
 ## Home Screen ##
 
 ### 🔸 __Get user's chats__
@@ -92,7 +115,7 @@ Response:
 
 URL:  `/api/invites/{invite_id}`
 
-HTTP Method: DELTE  
+HTTP Method: DELETE  
 
 Description: Decline and delete the invite identified by `invite_id`
 
@@ -211,7 +234,6 @@ Response:
       "username": "daddarev",
       "name": "Davide",
       "surname": "Reverberi",
-      "password": "sidonnacurami",
       "age": 23
     },
     ...
@@ -236,24 +258,42 @@ Request body:
 Response: 
 
 - `201 Created`: Success
-- `400 Generic validation errors` - Cannot create the invitation
+- `404 Not Found` - Wrong chat_id
 - `503 Unable to create new chat` - DB or server errore to retrieve invitations` - Server error
 
 ## EndPoints ##
 
-Da fare quando avremo creato gli endpoint con websocket.
+### 🔸 __Open WebSocket connection to chat__
 
-ENDPOINT della webSocket data la chat ID
-Per mandare messaggi (Sostituisce il /message)
+URL: `/ws`
 
-- Endpoint per la chat privata:
+Protocol: WebSocket (`ws://` or `wss://`), url finale (`ws://127.0.0.1:8080/w`)
 
-"example/endpoint/chat_id"
+Description: Opens a persistent WebSocket connection with the server.  
+This is used for real-time chat message exchange (sending and receiving messages in real time).  
+Authentication is handled via session cookie, and the user must be logged in.
 
-- Endpoint chat di gruppo
+Request headers:
+- `Cookie: id=<session-cookie>` – same as the cookie returned during login
 
-"example/endpoint/chat_id"
+Message format (JSON) Client -> Server:
+```json
+{
+  "chat_id": 1,
+  "text": "Ciao a tutti!"
+}
+```
 
+Message format (JSON) Server -> Client:
+```json
+{
+  "id_chat": 1,
+  "id_sender": 1,
+  "text": "Ciao a tutti!",
+  "created_at":"2025-09-09T11:08:10.258110400",
+  "username":"daverberi"
+}
+```
 
 
 

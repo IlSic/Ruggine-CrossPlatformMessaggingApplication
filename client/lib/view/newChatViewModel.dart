@@ -18,13 +18,22 @@ class NewChatViewModel extends ChangeNotifier {
   String _groupName = '';  // name of the new group
   String get groupName => _groupName;
 
+  // Authenticated user
+  late final int _loggedUserId;
+  int get loggedUserId => _loggedUserId;
+
   NewChatViewModel(this._repo) {
+    _loggedUserId = _repo.loggedUserId!; // it can be null
     _loadUsers();
   }
 
   Future<void> _loadUsers() async {
     await _repo.loadUsers();
-    _allUsers = _repo.users;
+
+    // We need to remove the user whose id is the authenticated one
+    // (User cannot invite himself to join a group)
+    _allUsers = _repo.users.where((user) => user.id != _loggedUserId).toList();
+
     notifyListeners();
   }
 

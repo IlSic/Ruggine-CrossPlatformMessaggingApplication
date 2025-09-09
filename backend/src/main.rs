@@ -6,26 +6,26 @@ pub mod db;
 pub mod ops;
 mod dto;
 mod middlewares;
+mod chat_server;
+mod user_session;
 mod logger;
 
+use actix::Actor;
 use actix_session::SessionMiddleware;
 use actix_session::storage::CookieSessionStore;
-use actix_web::{web, App, HttpResponse, HttpServer, Responder};
+use actix_web::{web, App, HttpServer, Responder};
 use actix_web::cookie::Key;
-use diesel::SqliteConnection;
-use r2d2::Pool;
-use crate::db::{create_pool, establish_connection};
-use crate::models::{NewInvite, NewUser};
-use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chats_for_user};
-use crate::ops::invite_operations::create_invite;
-use crate::ops::user_operations::{get_user_by_username, push_user};
+use actix_web::middleware::Logger;
+use crate::db::{create_pool};
+
 
 use crate::routes::{auth, chats, users, invites};
-use r2d2_sqlite::SqliteConnectionManager;
 use env_logger;
 use log::LevelFilter;
+use crate::chat_server::ChatServer;
 use crate::logger::start_cpu_logger;
 use crate::middlewares::auth::AuthMiddleware;
+use crate::routes::ws::ws_route;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -43,13 +43,18 @@ async fn main() -> std::io::Result<()> {
 
     let secret_key = Key::generate(); // chiave segreta temporanea
 
+    let server = ChatServer::new(web::Data::new(pool.clone())).start();
+
     HttpServer::new(move || {
         App::new()
+            .wrap(Logger::default())
             .wrap(SessionMiddleware::new(
                 CookieSessionStore::default(),
                 secret_key.clone()
             ))
+            .app_data(web::Data::new(server.clone()))
             .app_data(web::Data::new(pool.clone()))
+            .route("/ws", web::get().to(ws_route))
             .service(
                 web::scope("/api/auth")
                     .configure(auth::config)

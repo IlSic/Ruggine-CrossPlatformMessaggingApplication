@@ -8,8 +8,9 @@ use crate::ops;
 use crate::db::DbPool;
 use crate::dto::chats::CreateChatRequest;
 use crate::dto::invites::CreateGroupInviteRequest;
+use crate::dto::users::UserDTO;
 use crate::models::{NewChat, NewInvite};
-use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name};
+use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name, get_eligible_users_for_chat};
 use crate::ops::invite_operations::create_invite;
 use crate::ops::message_operations::get_last_x_messages;
 use crate::ops::user_operations::{get_user_by_id, initiate_group_chat, initiate_private_chat};
@@ -229,12 +230,46 @@ async fn send_invites(pool: web::Data<DbPool>, path: web::Path<i32>, session: Se
 
 // GET /api/chats/{chat_id}/users_to_invite
 async fn get_users_to_invite(pool: web::Data<DbPool>, path: web::Path<i32>, session: Session) -> Result<HttpResponse, Error> {
-    todo!()
+
+    let user_id = session.get::<i32>("user_id")?;
+    if user_id.is_none() {
+        return Err(actix_web::error::ErrorUnauthorized("Non autenticato"))
+    }
+    let user_id = user_id.unwrap();
+
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            println!("Errore ottenendo connessione dal pool: {:?}", e);
+            return Err(actix_web::error::ErrorInternalServerError("Db connection error"));
+        }
+    };
+
+    let chat_id = path.into_inner();
+
+    let users = match get_eligible_users_for_chat(&mut conn, chat_id) {
+        Ok(res) => res,
+        Err(_) => return Err(actix_web::error::ErrorNotFound("wrong id"))
+    };
+
+    let mut users_dto = vec![];
+
+    for user in users {
+        let user_dto = UserDTO {
+            id: user.id.unwrap(),
+            username: user.username,
+            name: user.name,
+            surname: user.surname,
+            age: user.age.unwrap()
+        };
+        users_dto.push(user_dto);
+    };
+
+    Ok(HttpResponse::Ok().json(users_dto))
+
+
 }
 
-
-// /chats/{chat_id}/ws
-// websocket connection for chat messages
 
 
 pub fn config(cfg: &mut web::ServiceConfig) {
@@ -245,8 +280,6 @@ pub fn config(cfg: &mut web::ServiceConfig) {
                 .route(web::post().to(create_new_chat)))
             .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
             .service(web::resource("/{chat_id}/invites").route(web::post().to(send_invites)))
-            // .service(web::resource("{chat_id}/users_to_invite").route(web::get().to(get_users_to_invite)))
-            // .service(web::resource("/{chat_id}/ws
-            // .service(chat_websocket) // da implementare
+            .service(web::resource("/{chat_id}/users_to_invite").route(web::get().to(get_users_to_invite)))
     );
 }

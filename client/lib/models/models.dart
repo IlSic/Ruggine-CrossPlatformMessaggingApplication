@@ -7,13 +7,15 @@ class Message {
   final int id;
   final int chatId;
   final String senderUsername;
-  final DateTime timestamp;
+  final int senderId;
   final String content;
+  final DateTime timestamp;
 
   Message({
     required this.id,
     required this.chatId,
     required this.senderUsername,
+    required this.senderId,
     required this.content,
     required this.timestamp,
   });
@@ -21,18 +23,20 @@ class Message {
   factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
       id: json['id'],
-      chatId: json['chat_id'],
-      senderUsername: json['sender_username'],
-      timestamp: DateTime.parse(json['timestamp']),
+      chatId: json['id_chat'],
+      senderId: json['id_sender'],
+      senderUsername: json['username'],
+      timestamp: DateTime.parse(json['created_at']),
       content: json['content'],
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'chat_id': chatId,
-    'sender_username': senderUsername,
-    'timestamp': timestamp,
+    'id_chat': chatId,
+    'id_sender': senderId,
+    'username': senderUsername,
+    'created_at': timestamp,
     'content': content,
   };
 }
@@ -116,6 +120,7 @@ class Invitation {
   final int chatId;
   final int creatorId;
   final int receiverId;
+  final String chatName;
   final DateTime timestamp;
 
   Invitation({
@@ -123,6 +128,7 @@ class Invitation {
     required this.chatId,
     required this.creatorId,
     required this.receiverId,
+    required this.chatName,
     required this.timestamp,
   });
 
@@ -132,6 +138,7 @@ class Invitation {
       chatId: json['id_chat'],
       creatorId: json['creator'],
       receiverId: json['receiver'],
+      chatName: json['chat_name'],
       timestamp: DateTime.parse(json['created_at']),
     );
   }
@@ -141,11 +148,10 @@ class Invitation {
     'id_chat': chatId,
     'creator': creatorId,
     'receiver': receiverId,
+    'chat_name': chatName,
     'created_at': timestamp.toIso8601String(),
   };
 }
-
-
 // ************************************************************************
 
 

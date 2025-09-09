@@ -13,7 +13,6 @@ class HomeViewModel extends ChangeNotifier {
   List<Chat> get chats => _chats;
 
   List<Invitation> _invitations = [];
-
   List<Invitation> get invitations => _invitations;
 
   // Map to handle all the last messages of the chats, given chat ids
@@ -27,22 +26,25 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   // Load user's invitations and chats with last message received
-  Future<void> loadChats(int userId) async {
-    await _repo.loadInvitationsForUser(userId); // load invitations
+  // Connect to the global websocket of the application
+  Future<void> loadHomePage() async {
+
+    await _repo.loadLoggedUserData(); // load user data to update ChatRepository
+
+    await _repo.loadInvitationsForUser(); // load invitations
     _invitations = List<Invitation>.from(_repo.invitations);
 
-    await _repo.loadChatsForUser(userId); // load chats
+    await _repo.loadChatsForUser(); // load chats
     _chats = List<Chat>.from(_repo.chats);
 
-    // For each of the chats load the last message and save it in _lastMessages data structure
+    // For each of the chats, load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
-      final messages =
-          List.empty(); //TODO get the last message from the "last_message" field
+      final messages = List.empty(); //TODO get the last message from the "last_message" field
       if (messages.isNotEmpty) {
         _lastMessages[chat.id] = messages.last;
       }
     }
-    await _repo.connectToAllChats(); // Connect to the websocket of each chat to get new updates (messages)
+    await _repo.connectToAllChats(); // Connect to the global websocket of each chat to get new updates (messages)
     notifyListeners();
   }
 
@@ -53,7 +55,7 @@ class HomeViewModel extends ChangeNotifier {
     _invitations.removeWhere((inv) => inv.id == invitation.id);
 
     // Load again the screen with the updated chats and invitations
-    await loadChats(1); //TODO --> HARDCODED USER
+    await loadHomePage();
     notifyListeners();
   }
 
@@ -75,6 +77,7 @@ class HomeViewModel extends ChangeNotifier {
         _lastMessages[chat.id] = messages.last;
       }
     }
+    //TODO Fai la gestione per far comparire un eventuale notifica, se l'ultimo messaggio non è ancora stato visualizzato
     notifyListeners();
   }
 }
@@ -92,7 +95,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final homeVM = Provider.of<HomeViewModel>(context, listen: false);
-      homeVM.loadChats(1); // <-- change the hardcoded ID TODO
+      homeVM.loadHomePage();
     });
   }
 
@@ -148,7 +151,7 @@ class _HomePageState extends State<HomePage> {
                                   color: Colors.orange,
                                 ),
                                 title: Text(
-                                  invitation.chatId.toString() ??
+                                  invitation.chatName.toString() ??
                                       "Unnamed Chat",
                                 ),
                                 subtitle: const Text(
@@ -223,7 +226,9 @@ class _HomePageState extends State<HomePage> {
                                   child: const NewChatPage(),
                                 ),
                               ),
-                            );
+                            ).then((_) {
+                              context.read<HomeViewModel>().loadHomePage();
+                            });
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,

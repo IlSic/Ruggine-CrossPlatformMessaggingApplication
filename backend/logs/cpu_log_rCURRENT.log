@@ -1,28 +1,22 @@
-[2025-08-30 10:57:49] INFO  [backend::logger] Server started 🚀
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_0) usage: 34.02%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_1) usage: 3.99%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_2) usage: 44.23%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_3) usage: 24.58%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_4) usage: 43.46%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_5) usage: 50.32%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_6) usage: 63.57%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_7) usage: 37.75%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_8) usage: 27.22%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_9) usage: 17.05%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_10) usage: 17.12%
-[2025-08-30 10:57:50] INFO  [backend::logger] CPU_11) usage: 15.08%
-[2025-08-30 10:57:50] INFO  [backend::logger] avg CPU usage 31.53%
-[2025-08-30 10:59:13] INFO  [actix_server::server] SIGINT received; starting forced shutdown
-[2025-08-30 10:59:13] INFO  [actix_server::accept] accept thread stopped
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
-[2025-08-30 10:59:13] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:08] INFO  [backend::logger] Server started 🚀
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_0) usage: 79.92%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_1) usage: 87.88%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_2) usage: 68.69%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_3) usage: 52.19%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_4) usage: 27.48%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_5) usage: 16.68%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_6) usage: 25.46%
+[2025-09-09 18:54:10] INFO  [backend::logger] CPU_7) usage: 21.36%
+[2025-09-09 18:54:10] INFO  [backend::logger] avg CPU usage 47.46%
+[2025-09-09 18:54:22] INFO  [actix_web::middleware::logger] 127.0.0.1 "POST /api/auth/login HTTP/1.1" 200 0 "-" "curl/8.12.1" 0.007802
+[2025-09-09 18:54:26] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 231 "-" "curl/8.12.1" 0.014402
+[2025-09-09 18:54:36] INFO  [actix_server::server] SIGINT received; starting forced shutdown
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::accept] accept thread stopped
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-09 18:54:36] INFO  [actix_server::worker] shutting down idle worker

@@ -267,7 +267,7 @@ Response:
 
 URL: `/ws`
 
-Protocol: WebSocket (`ws://` or `wss://`), url finale (`ws://127.0.0.1:8080/w`)
+Protocol: WebSocket (`ws://` or `wss://`), url finale (`ws://127.0.0.1:8080/ws`)
 
 Description: Opens a persistent WebSocket connection with the server.  
 This is used for real-time chat message exchange (sending and receiving messages in real time).  

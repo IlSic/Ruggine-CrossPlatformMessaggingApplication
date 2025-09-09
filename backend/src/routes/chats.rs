@@ -6,7 +6,7 @@ use r2d2::Pool;
 use crate::models;
 use crate::ops;
 use crate::db::DbPool;
-use crate::dto::chats::CreateChatRequest;
+use crate::dto::chats::{ChatWithMessage, CreateChatRequest};
 use crate::dto::invites::CreateGroupInviteRequest;
 use crate::dto::users::UserDTO;
 use crate::models::{NewChat, NewInvite};
@@ -33,15 +33,29 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
     };
 
 
-    let chat_list = web::block(move || {
-        ops::chat_operations::get_chats_for_user(&mut *conn, user_id)
+    let result = web::block(move || {
+        ops::user_operations::get_last_messages(&mut conn, user_id)
     }).await;
 
     // TODO: migliorare gestione errori
 
-    match chat_list {
-        Ok(result) => match result {
-            Ok(chats) => Ok(HttpResponse::Ok().json(chats)),
+    match result {
+        Ok(res) => match res {
+            Ok((chats)) => {
+                let mut chats_with_message = vec![];
+                for chat in chats {
+                    let chat_with_message = ChatWithMessage {
+                        id: chat.0.id.unwrap(),
+                        name: chat.0.name,
+                        creator: chat.0.creator.unwrap(),
+                        chat_type: chat.0.chat_type,
+                        created_at: chat.0.created_at.unwrap(),
+                        last_message: chat.1
+                    };
+                    chats_with_message.push(chat_with_message);
+                }
+                Ok(HttpResponse::Ok().json(chats_with_message))
+            },
             Err(e) => {
                 println!("Errore da get_chats_for_user: {:?}", e);
                 Err(actix_web::error::ErrorInternalServerError("Errore nella query"))

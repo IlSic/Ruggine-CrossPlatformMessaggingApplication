@@ -5,23 +5,13 @@ use serde::Serialize;
 use crate::db::DbPool;
 use crate::ops::chat_operations::get_chat_members;
 use actix_rt;
+pub(crate) use crate::dto::messages::{ChatMessage, RegisterUser};
 use crate::models::NewMessage;
 use crate::ops::message_operations::send_message;
 
-#[derive(Message)]
-#[rtype(result = "()")]
-pub struct RegisterUser {
-    pub user_id: i32,
-    pub addr: Recipient<ChatMessage>
-}
 
-#[derive(Message, Clone, Serialize)]
-#[rtype(result = "()")]
-pub struct ChatMessage {
-    pub chat_id: i32,
-    pub sender_id: i32,
-    pub text: String
-}
+
+
 
 
 #[derive(Clone)]
@@ -61,56 +51,15 @@ impl Handler<ChatMessage> for ChatServer {
         let pool = self.pool.clone();
         let users_map = self.users.clone();
 
-        let chat_id = msg.chat_id;
-        let sender_id = msg.sender_id;
+        let id_chat = msg.id_chat;
+        let id_sender = msg.id_sender;
         let text = msg.text.clone();
+        let created_at = chrono::Utc::now().naive_utc();
 
         // Spawn asincrono singolo
         actix_rt::spawn(async move {
-            // Primo blocco: recupera i membri della chat
-            eprintln!("[ChatServer] Inizio get_chat_members");
 
-            let members_result = web::block({
-                let pool = pool.clone();
-                move || {
-                    let mut conn = pool.get().map_err(|e| {
-                        diesel::result::Error::DatabaseError(
-                            diesel::result::DatabaseErrorKind::Unknown,
-                            Box::new(e.to_string()),
-                        )
-                    })?;
-                    println!("eccomi prima della query");
-                    get_chat_members(&mut conn, chat_id)
-                }
-            }).await;
-
-            println!("eccomi dopo della query");
-
-            match members_result {
-                Ok(Ok(users)) => {
-                    eprintln!("[ChatServer] get_chat_members riuscita: {} utenti", users.len());
-
-                    for user in users {
-                        if let Some(uid) = user.id {
-                            if let Some(recipient) = users_map.get(&uid) {
-                                let _ = recipient.do_send(ChatMessage {
-                                    chat_id,
-                                    sender_id,
-                                    text: text.clone(),
-                                });
-                            }
-                        }
-                    }
-                }
-                Ok(Err(e)) => {
-                    eprintln!("[ChatServer] Errore get_chat_members: {:?}", e);
-                }
-                Err(e) => {
-                    eprintln!("[ChatServer] Errore blocco async get_chat_members: {:?}", e);
-                }
-            }
-
-            // Secondo blocco: salva il messaggio nel DB
+            // Primo blocco: salva il messaggio nel DB
             eprintln!("[ChatServer] Inizio send_message");
 
             let send_result = web::block({
@@ -125,8 +74,8 @@ impl Handler<ChatMessage> for ChatServer {
                     })?;
 
                     let new_message = NewMessage {
-                        id_chat: Some(chat_id),
-                        sender: Some(sender_id),
+                        id_chat: Some(id_chat),
+                        sender: Some(id_sender),
                         text,
                     };
 
@@ -145,6 +94,53 @@ impl Handler<ChatMessage> for ChatServer {
                     eprintln!("[ChatServer] Errore blocco async send_message: {:?}", e);
                 }
             }
+
+            // Secondo blocco: recupera i membri della chat
+            eprintln!("[ChatServer] Inizio get_chat_members");
+
+            let members_result = web::block({
+                let pool = pool.clone();
+                move || {
+                    let mut conn = pool.get().map_err(|e| {
+                        diesel::result::Error::DatabaseError(
+                            diesel::result::DatabaseErrorKind::Unknown,
+                            Box::new(e.to_string()),
+                        )
+                    })?;
+                    println!("eccomi prima della query");
+                    get_chat_members(&mut conn, id_chat)
+                }
+            }).await;
+
+            println!("eccomi dopo della query");
+
+            match members_result {
+                Ok(Ok(users)) => {
+                    eprintln!("[ChatServer] get_chat_members riuscita: {} utenti", users.len());
+
+                    for user in users {
+                        if let Some(uid) = user.id {
+                            if let Some(recipient) = users_map.get(&uid) {
+                                let _ = recipient.do_send(ChatMessage {
+                                    id_chat,
+                                    id_sender,
+                                    text: text.clone(),
+                                    created_at,
+                                    username: user.username,
+                                });
+                            }
+                        }
+                    }
+                }
+                Ok(Err(e)) => {
+                    eprintln!("[ChatServer] Errore get_chat_members: {:?}", e);
+                }
+                Err(e) => {
+                    eprintln!("[ChatServer] Errore blocco async get_chat_members: {:?}", e);
+                }
+            }
+
+
         });
 
         // Niente da restituire

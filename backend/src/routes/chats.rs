@@ -271,9 +271,6 @@ async fn get_users_to_invite(pool: web::Data<DbPool>, path: web::Path<i32>, sess
 }
 
 
-// /chats/{chat_id}/ws
-// websocket connection for chat messages
-
 
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(
@@ -284,7 +281,5 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .service(web::resource("/{chat_id}/messages/{num_messages}").route(web::get().to(get_chat_messages)))
             .service(web::resource("/{chat_id}/invites").route(web::post().to(send_invites)))
             .service(web::resource("/{chat_id}/users_to_invite").route(web::get().to(get_users_to_invite)))
-            // .service(web::resource("/{chat_id}/ws
-            // .service(chat_websocket) // da implementare
     );
 }

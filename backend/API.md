@@ -276,11 +276,22 @@ Authentication is handled via session cookie, and the user must be logged in.
 Request headers:
 - `Cookie: id=<session-cookie>` – same as the cookie returned during login
 
-Message format (JSON):
+Message format (JSON) Client -> Server:
 ```json
 {
   "chat_id": 1,
   "text": "Ciao a tutti!"
+}
+```
+
+Message format (JSON) Server -> Client:
+```json
+{
+  "id_chat": 1,
+  "id_sender": 1,
+  "text": "Ciao a tutti!",
+  "created_at":"2025-09-09T11:08:10.258110400",
+  "username":"daverberi"
 }
 ```
 

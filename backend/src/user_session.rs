@@ -2,7 +2,7 @@ use actix::{Actor, ActorContext, Addr, AsyncContext, Handler, StreamHandler};
 use crate::chat_server::{ChatMessage, ChatServer, RegisterUser};
 use actix_web_actors::ws;
 use actix_web_actors::ws::{Message, ProtocolError};
-use crate::dto::messages::IncomingMessage;
+use crate::dto::messages::{IncomingMessage, MessageWithUsername};
 
 pub struct UserSession {
     pub user_id: i32,
@@ -39,10 +39,13 @@ impl StreamHandler<Result<ws::Message, ws::ProtocolError>> for UserSession {
             Ok(ws::Message::Text(text)) => {
                 if let Ok(parsed) = serde_json::from_str::<IncomingMessage>(&text) {
                     println!("{:?}", parsed);
+                    let created_at = chrono::Utc::now().naive_utc();
                     let msg = ChatMessage {
-                        chat_id: parsed.chat_id,
-                        sender_id: self.user_id,
-                        text: parsed.text
+                        id_chat: parsed.chat_id,
+                        id_sender: self.user_id,
+                        text: parsed.text,
+                        created_at: chrono::NaiveDateTime::from_timestamp(0, 0), // placeholder
+                        username: String::new(), // placeholder
                     };
                     match self.server.try_send(msg){
                         Ok(res) => {

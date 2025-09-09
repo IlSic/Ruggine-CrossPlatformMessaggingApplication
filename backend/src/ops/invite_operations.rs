@@ -1,5 +1,5 @@
 use diesel::prelude::*;
-use crate::schema::{invites, chats};   // ✅ schema import
+use crate::schema::{invites, chats};
 use crate::models::{Invite, NewChat, NewInvite};
 use crate::ops::chat_operations::get_chat_by_id;
 use crate::ops::user_operations::get_user_by_id;

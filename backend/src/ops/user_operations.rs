@@ -3,10 +3,25 @@ use crate::schema::*;
 use crate::models::*;
 
 use diesel::prelude::*;
+use crate::dto::messages::MessageWithUsername;
 use crate::models::{Chat, NewInvite, NewChat, Invite, User};
-use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name};
+use crate::ops::chat_operations::{create_group_chat, create_private_chat, get_chat_by_name, get_chats_for_user};
 use crate::ops::invite_operations::{accept_invite, create_invite};
+use crate::ops::message_operations::{get_last_message, get_last_x_messages};
+use crate::schema::messages::dsl::messages;
 use crate::schema::users;
+
+
+
+pub fn get_last_messages(conn: &mut SqliteConnection, user_id: i32) -> QueryResult<Vec<(Chat,MessageWithUsername)>>{
+    let mut results: Vec<(Chat,MessageWithUsername)> = Vec::new();
+    let chats = get_chats_for_user(conn, user_id)?;
+    for chat in chats {
+        let chat_id = chat.id.unwrap();
+        results.push((chat, get_last_message(conn, chat_id,1)?));
+    }
+    Ok(results)
+}
 
 pub fn get_all_users(conn: &mut SqliteConnection) -> QueryResult<Vec<User>> {
     users::table.load(conn)

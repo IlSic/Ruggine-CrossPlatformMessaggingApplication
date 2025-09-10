@@ -15,5 +15,5 @@ pub struct ChatWithMessage {
     pub creator: i32,
     pub chat_type: String,
     pub created_at: chrono::NaiveDateTime,
-    pub last_message: MessageWithUsername
+    pub last_message: Option<MessageWithUsername>
 }

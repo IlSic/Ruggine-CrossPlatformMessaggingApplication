@@ -45,12 +45,12 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
                 let mut chats_with_message = vec![];
                 for chat in chats {
                     let chat_with_message = ChatWithMessage {
-                        id: chat.0.id.unwrap(),
-                        name: chat.0.name,
-                        creator: chat.0.creator.unwrap(),
-                        chat_type: chat.0.chat_type,
-                        created_at: chat.0.created_at.unwrap(),
-                        last_message: Some(chat.1)
+                        id: chat.id,
+                        name: chat.name,
+                        creator: chat.creator,
+                        chat_type: chat.chat_type,
+                        created_at: chat.created_at,
+                        last_message: Some(chat.last_message.unwrap())
                     };
                     chats_with_message.push(chat_with_message);
                 }

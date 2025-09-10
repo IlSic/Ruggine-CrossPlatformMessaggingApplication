@@ -73,12 +73,12 @@ pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) ->
 
 }
 
-pub fn get_last_message(conn: &mut SqliteConnection, chat_id: i32, x: i64) -> QueryResult<MessageWithUsername> {
+pub fn get_last_message(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<MessageWithUsername> {
     let result: (Message, String) = messages::table
         .inner_join(users::table.on(messages::sender.eq(users::id)))
         .filter(messages::id_chat.eq(chat_id))
         .order(messages::created_at.desc())
-        .limit(x)
+        .limit(1)
         .select((Message::as_select(), users::username))
         .first(conn)?;
 

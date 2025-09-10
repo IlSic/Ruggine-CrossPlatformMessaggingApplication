@@ -8,7 +8,8 @@ use actix_rt;
 pub(crate) use crate::dto::messages::{ChatMessage, RegisterUser};
 use crate::models::NewMessage;
 use crate::ops::message_operations::send_message;
-
+use chrono::prelude::*;
+use chrono_tz::Europe::Rome;
 
 
 
@@ -54,7 +55,7 @@ impl Handler<ChatMessage> for ChatServer {
         let id_chat = msg.id_chat;
         let id_sender = msg.id_sender;
         let text = msg.content.clone();
-        let created_at = chrono::Utc::now().naive_utc();
+        let created_at = Local::now().naive_local();
 
         // Spawn asincrono singolo
         actix_rt::spawn(async move {

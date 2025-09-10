@@ -33,7 +33,7 @@ class ChatRepository extends ChangeNotifier{
   final Map<int, List<Message>> _chatMessages = {};
 
   // All the messages of the chat that is currently shown to the user --> For CHAT screen
-  List<Message> _messages = [];  //TODO RIDONDANTE!?!?
+  List<Message> _messages = [];
 
   // --- WEB SERVER SOCKET FEATURES ---
   // Reference to the web socket service
@@ -50,7 +50,10 @@ class ChatRepository extends ChangeNotifier{
   /// Callback to handle all the messages arrived in the channel stream
   // It updates the _chatMessages
   void _onMessageReceived(int chatId, Message message) {
+    print("Triggering onMessageReceived");
+    print(_messages);
     try {
+      if (message.senderId == _loggedUserId) return;
       _chatMessages[chatId]?.add(message);
 
       // If the chat id is the one shown in the chat screen, then add the message to the messages list
@@ -67,6 +70,8 @@ class ChatRepository extends ChangeNotifier{
   /// Send the new message on the websocket and update the local list
   void sendMessage(Message message) {
     _wsService.sendMessage(message.chatId, message.content);  // Send message on the web socket stream
+    _messages.add(message);
+    print(_messages);
     _chatMessages[message.chatId]?.add(message);
     notifyListeners();
   }
@@ -134,7 +139,6 @@ class ChatRepository extends ChangeNotifier{
   /// Add a new message to the local data structure of messages (using web socket) //TODO
   void addMessage(Message message) {
     _messages.add(message);
-    _wsService.sendMessage(openChatId!, message.content);
     notifyListeners();
   }
 

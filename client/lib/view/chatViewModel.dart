@@ -16,7 +16,7 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   List<Message> _messages = [];
-  List<Message> get messages => _messages;
+  List<Message> get messages => List.unmodifiable(_messages);
 
   List<User> _invitableUsers = [];
   List<User> get invitableUsers => _invitableUsers;
@@ -38,7 +38,8 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _onMessagesUpdated() {
-    final updatedMessages = model.messages;
+    print("Triggering OnMessageUpdated");
+    final updatedMessages = List<Message>.from(model.messages); // New list from chat repo
     if (updatedMessages.length != _messages.length) {
       _messages = updatedMessages;
       notifyListeners();
@@ -275,7 +276,7 @@ class _MessageInputState extends State<_MessageInput> {
     );
 
     // Send the new message and update the local structure
-    viewModel.model.addMessage(newMessage);
+    viewModel.model.sendMessage(newMessage);
 
     // Empty the text box
     _controller.clear();

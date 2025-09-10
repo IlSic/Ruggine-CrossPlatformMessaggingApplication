@@ -1,6 +1,6 @@
 # client
 
-Ruggine testual chat
+Ruggine textual chat
 
 ## Getting Started
 

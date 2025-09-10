@@ -21,8 +21,10 @@ pub fn get_last_messages(conn: &mut SqliteConnection, user_id: i32) -> QueryResu
         .into_iter()
         .map(|chat| {
             // Recupera opzionalmente l’ultimo messaggio per la chat
-            let last_message: Option<MessageWithUsername> =
-                Some(get_last_message(conn, chat.id.unwrap()).unwrap());
+            let last_message = match get_last_message(conn, chat.id.unwrap()) {
+                Ok(message) => Some(message),
+                Err(_) => None
+            };
 
             Ok(ChatWithMessage {
                 id: chat.id.unwrap(),

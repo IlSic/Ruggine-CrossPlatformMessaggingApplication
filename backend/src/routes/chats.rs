@@ -50,7 +50,7 @@ async fn list_user_chats(pool: web::Data<DbPool>, session: Session) -> Result<Ht
                         creator: chat.creator,
                         chat_type: chat.chat_type,
                         created_at: chat.created_at,
-                        last_message: Some(chat.last_message.unwrap())
+                        last_message: chat.last_message
                     };
                     chats_with_message.push(chat_with_message);
                 }

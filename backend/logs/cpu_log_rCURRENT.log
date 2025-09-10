@@ -1,39 +1,22 @@
-[2025-09-10 10:44:29] INFO  [backend::logger] CPU_6) usage: 19.64%
-[2025-09-10 10:44:29] INFO  [backend::logger] CPU_7) usage: 20.33%
-[2025-09-10 10:44:29] INFO  [backend::logger] avg CPU usage 34.02%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_0) usage: 32.88%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_1) usage: 14.62%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_2) usage: 48.90%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_3) usage: 40.16%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_4) usage: 38.00%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_5) usage: 20.98%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_6) usage: 44.75%
-[2025-09-10 10:46:29] INFO  [backend::logger] CPU_7) usage: 34.43%
-[2025-09-10 10:46:29] INFO  [backend::logger] avg CPU usage 34.34%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_0) usage: 16.22%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_1) usage: 5.60%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_2) usage: 29.32%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_3) usage: 12.16%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_4) usage: 8.38%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_5) usage: 30.87%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_6) usage: 100.00%
-[2025-09-10 10:48:29] INFO  [backend::logger] CPU_7) usage: 73.85%
-[2025-09-10 10:48:29] INFO  [backend::logger] avg CPU usage 34.55%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_0) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_1) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_2) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_3) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_4) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_5) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_6) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] CPU_7) usage: 100.00%
-[2025-09-10 10:50:29] INFO  [backend::logger] avg CPU usage 100.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_0) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_1) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_2) usage: 100.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_3) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_4) usage: 29.30%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_5) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_6) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] CPU_7) usage: 0.00%
-[2025-09-10 10:52:29] INFO  [backend::logger] avg CPU usage 16.16%
+[2025-09-10 19:19:16] INFO  [backend::logger] Server started 🚀
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_0) usage: 57.42%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_1) usage: 84.71%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_2) usage: 80.34%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_3) usage: 67.94%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_4) usage: 20.67%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_5) usage: 14.52%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_6) usage: 16.42%
+[2025-09-10 19:19:19] INFO  [backend::logger] CPU_7) usage: 12.81%
+[2025-09-10 19:19:19] INFO  [backend::logger] avg CPU usage 44.36%
+[2025-09-10 19:19:29] INFO  [actix_web::middleware::logger] 127.0.0.1 "POST /api/auth/login HTTP/1.1" 200 0 "-" "curl/8.12.1" 0.010848
+[2025-09-10 19:19:32] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 353 "-" "curl/8.12.1" 0.007837
+[2025-09-10 19:19:44] INFO  [actix_server::server] SIGINT received; starting forced shutdown
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::accept] accept thread stopped
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-10 19:19:44] INFO  [actix_server::worker] shutting down idle worker

@@ -10,10 +10,7 @@ use crate::models::NewMessage;
 use crate::ops::message_operations::send_message;
 use chrono::prelude::*;
 use chrono_tz::Europe::Rome;
-
-
-
-
+use crate::ops::user_operations::get_user_by_id;
 
 #[derive(Clone)]
 pub struct ChatServer {
@@ -118,20 +115,46 @@ impl Handler<ChatMessage> for ChatServer {
             match members_result {
                 Ok(Ok(users)) => {
                     eprintln!("[ChatServer] get_chat_members riuscita: {} utenti", users.len());
+                    let user_result = web::block({
+                        let pool = pool.clone();
+                        move || {
+                            let mut conn = pool.get().map_err(|e| {
+                                diesel::result::Error::DatabaseError(
+                                    diesel::result::DatabaseErrorKind::Unknown,
+                                    Box::new(e.to_string()),
+                                )
+                            })?;
+                            println!("eccomi prima della query");
+                            get_user_by_id(&mut conn, id_sender)
+                        }
+                    }).await;
 
-                    for user in users {
-                        if let Some(uid) = user.id {
-                            if let Some(recipient) = users_map.get(&uid) {
-                                let _ = recipient.do_send(ChatMessage {
-                                    id_chat,
-                                    id_sender,
-                                    content: text.clone(),
-                                    created_at,
-                                    username: user.username,
-                                });
+                    match user_result {
+                        Ok(Ok(sender_user)) => {
+                            for user in users {
+                                if let Some(uid) = user.id {
+                                    if let Some(recipient) = users_map.get(&uid) {
+                                        let _ = recipient.do_send(ChatMessage {
+                                            id_chat,
+                                            id_sender,
+                                            content: text.clone(),
+                                            created_at,
+                                            username: sender_user.username.clone(),
+                                        });
+                                    }
+                                }
                             }
                         }
+                        Ok(Err(e)) => {
+                            eprintln!("[ChatServer] Errore get_chat_members: {:?}", e);
+                        }
+                        Err(e) => {
+                            eprintln!("[ChatServer] Errore blocco async get_chat_members: {:?}", e);
+                        }
+
                     }
+
+
                 }
                 Ok(Err(e)) => {
                     eprintln!("[ChatServer] Errore get_chat_members: {:?}", e);

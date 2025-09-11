@@ -50,11 +50,9 @@ class ChatRepository extends ChangeNotifier{
   /// Callback to handle all the messages arrived in the channel stream
   // It updates the _chatMessages
   void _onMessageReceived(int chatId, Message message) {
-    print("Triggering onMessageReceived");
-    print(_messages);
     try {
-      if (message.senderId == _loggedUserId) return;
-      _chatMessages[chatId]?.add(message);
+      _chatMessages.putIfAbsent(chatId, () => []);
+      _chatMessages[chatId]!.add(message);
 
       // If the chat id is the one shown in the chat screen, then add the message to the messages list
       if (chatId == openChatId){
@@ -70,9 +68,6 @@ class ChatRepository extends ChangeNotifier{
   /// Send the new message on the websocket and update the local list
   void sendMessage(Message message) {
     _wsService.sendMessage(message.chatId, message.content);  // Send message on the web socket stream
-    _messages.add(message);
-    print(_messages);
-    _chatMessages[message.chatId]?.add(message);
     notifyListeners();
   }
   // ---------------------------------
@@ -108,7 +103,7 @@ class ChatRepository extends ChangeNotifier{
     // Change the name of the private chat considering the logged user
     for (var chat in chatsData) {
       if (chat.type == 'private') {
-        final participants = chat.name.split('-');
+        final participants = chat.name.split('-').map((p) => p.trim()).toList();
         if (participants.length == 2) {
           final otherUser = (participants[0] == _loggedUsername) ? participants[1] : participants[0];
           chat.name = '$otherUser private chat';
@@ -133,10 +128,10 @@ class ChatRepository extends ChangeNotifier{
   /// Load all the messages of a specified chat
   Future<void> loadMessagesForChat(int chatId) async {
     final messagesData = await ApiService.loadMessagesForChat(chatId);
-    _messages = messagesData;
+    _messages = messagesData.reversed.toList();
   }
 
-  /// Add a new message to the local data structure of messages (using web socket) //TODO
+  /// Add a new message to the local data structure of messages (using web socket)
   void addMessage(Message message) {
     _messages.add(message);
     notifyListeners();

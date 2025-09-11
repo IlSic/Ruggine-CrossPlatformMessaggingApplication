@@ -57,7 +57,7 @@ class WebSocketService {
         try {
           final decoded = jsonDecode(data);
 
-          final message = Message.fromJson(decoded);  //TODO Risolvi il decode dei messaggi
+          final message = Message.fromJson(decoded);
           final int chatId = message.chatId;
 
           onMessage(chatId, message);

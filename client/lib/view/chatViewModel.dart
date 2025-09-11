@@ -38,12 +38,7 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _onMessagesUpdated() {
-    print("Triggering OnMessageUpdated");
-    final updatedMessages = List<Message>.from(model.messages); // New list from chat repo
-    if (updatedMessages.length != _messages.length) {
-      _messages = updatedMessages;
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   @override
@@ -103,9 +98,8 @@ class ChatPage extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
-                        //final msg = messages[messages.length - 1 - index];
-                        final msg = messages[index];
-                        final isMine = msg.senderUsername == viewModel.model.loggedUsername;
+                        final msg = messages[messages.length - 1 - index];
+                        final isMine = msg.senderId == viewModel.model.loggedUserId;
 
                         return Align(
                           alignment: isMine

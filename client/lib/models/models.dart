@@ -85,6 +85,7 @@ class Chat {
   final int creator;
   final String type;
   final DateTime creationDate;
+  final Message? lastMessage;
 
   Chat({
     required this.id,
@@ -92,6 +93,7 @@ class Chat {
     required this.creator,
     required this.type,
     required this.creationDate,
+    required this.lastMessage
   });
 
   factory Chat.fromJson(Map<String, dynamic> json) {
@@ -101,6 +103,8 @@ class Chat {
       creator: json['creator'],
       type: json['chat_type'],
       creationDate: DateTime.parse(json['created_at']),
+      lastMessage: json['last_message'] != null ? Message.fromJson(json['last_message'])
+          : null, // If there is no last message, we put Null
     );
   }
 

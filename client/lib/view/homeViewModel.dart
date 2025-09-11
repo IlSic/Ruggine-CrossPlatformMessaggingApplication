@@ -21,6 +21,10 @@ class HomeViewModel extends ChangeNotifier {
   // Callback to get the last message of the chat, given chatId
   Message? getLastMessageForChat(int chatId) => _lastMessages[chatId];
 
+  // To handle the unread messages in the home page
+  final Set<int> _unreadChats = {};
+  bool hasUnreadMessage(int chatId) => _unreadChats.contains(chatId);
+
   HomeViewModel(this._repo) {
     _repo.addListener(_onRepoUpdated);
   }
@@ -39,9 +43,8 @@ class HomeViewModel extends ChangeNotifier {
 
     // For each of the chats, load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
-      final messages = List.empty(); //TODO get the last message from the "last_message" field
-      if (messages.isNotEmpty) {
-        _lastMessages[chat.id] = messages.last;
+      if (chat.lastMessage != null) {
+        _lastMessages[chat.id] = chat.lastMessage!;
       }
     }
     await _repo.connectToAllChats(); // Connect to the global websocket of each chat to get new updates (messages)
@@ -69,15 +72,32 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   // Callback definition for the update of the chats with the last message
+  // This callback is launched when a new message arrives and the user is in the home page
   void _onRepoUpdated() {
+
     // Update last messages every time something is received
     for (var chat in _chats) {
       final messages = _repo.getMessagesForChat(chat.id);
       if (messages.isNotEmpty) {
-        _lastMessages[chat.id] = messages.last;
+        final last = messages.last;
+        final currentLast = _lastMessages[chat.id];
+
+        // If the logger user sent the message, then we don't have to show it as "unread"
+        if (_repo.loggedUsername == last.senderUsername) continue;
+
+        // If a new message arrives, save it as "unread"
+        if (currentLast == null || last.id != currentLast.id) {
+          _lastMessages[chat.id] = last;
+          _unreadChats.add(chat.id);
+        }
       }
     }
-    //TODO Fai la gestione per far comparire un eventuale notifica, se l'ultimo messaggio non è ancora stato visualizzato
+    notifyListeners();
+  }
+
+  // Function to mark as read a chat --> Updates the UI
+  void markChatAsRead(int chatId) {
+    _unreadChats.remove(chatId);
     notifyListeners();
   }
 }
@@ -97,6 +117,15 @@ class _HomePageState extends State<HomePage> {
       final homeVM = Provider.of<HomeViewModel>(context, listen: false);
       homeVM.loadHomePage();
     });
+  }
+
+  String _formatTime(DateTime dateTime) {
+    final now = DateTime.now();
+    if (now.difference(dateTime).inDays == 0) {
+      return "${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}";
+    } else {
+      return "${dateTime.day}/${dateTime.month}";
+    }
   }
 
   @override
@@ -285,24 +314,46 @@ class _HomePageState extends State<HomePage> {
                                 ),
                                 title: Text(chat.name ?? "Unnamed Chat"),
                                 subtitle: lastMessage != null
-                                    ? Text(
+                                    ? Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
                                         '${lastMessage.senderUsername}: ${lastMessage.content}',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                      )
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      _formatTime(lastMessage.timestamp),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                )
                                     : const Text("No messages yet."),
-                                trailing: hasNewMessage
-                                    ? const Icon(
-                                        Icons.circle,
-                                        color: Colors.red,
-                                        size: 12,
-                                      )
+                                trailing: homeVM.hasUnreadMessage(chat.id)
+                                    ? Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.notifications_active,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                )
                                     : null,
                                 onTap: () {
                                   final chatRepo = Provider.of<ChatRepository>(
                                     context,
                                     listen: false,
                                   );
+                                  homeVM.markChatAsRead(chat.id);  // Clean the unread messages
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
@@ -312,7 +363,9 @@ class _HomePageState extends State<HomePage> {
                                         child: ChatPage(chat: chat),
                                       ),
                                     ),
-                                  );
+                                  ).then((_) {  // Force the reload of the user data when going back to home page from a different screen
+                                    context.read<HomeViewModel>().loadHomePage();
+                                  });
                                 },
                               ),
                             );

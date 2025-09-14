@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use diesel::prelude::*;
+use diesel::result::Error;
 use crate::schema::{chats, invites, users};   // ✅ schema import
 use crate::models::{Chat, Invite, NewChat, User};    // ✅ model import
 
@@ -66,7 +67,30 @@ pub fn get_chats_for_user(conn: &mut SqliteConnection, user_id_val: i32) -> Quer
         .load::<Chat>(conn)
 }
 
+fn is_chat_unique(conn: &mut SqliteConnection, title: String) -> bool {
+
+    // Try to find a chat with the same title
+    let existing_chat =
+        chats::table
+            .filter(chats::name.eq(title))
+            .first::<Chat>(conn);
+
+    // If `NotFound`, it means the chat does not exist → unique
+    match existing_chat {
+        Ok(_) => false,   // A chat with this title already exists
+        Err(diesel::result::Error::NotFound) => true, // Unique
+        Err(_) => false,  // In case of unexpected error, treat as not unique
+    }
+}
+
 pub fn create_private_chat(conn: &mut SqliteConnection, title: String, creator_id: i32) -> QueryResult<usize> {
+
+    if(!is_chat_unique(conn, title.clone())) {
+        return Err(Error::DatabaseError(
+            diesel::result::DatabaseErrorKind::UniqueViolation,
+            Box::new("Chat with this title already exists".to_string()),
+        ));
+    }
 
     let new_chat = NewChat {
         name: title.to_string(),

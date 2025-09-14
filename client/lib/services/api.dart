@@ -1,6 +1,7 @@
 // Ruggine by G60
 
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import 'package:dio/dio.dart';
@@ -19,11 +20,21 @@ int numMessages = 10;  // CONSTANT for the moment
 // Service to handle the API calls to the backend server
 // --> See documentation (file API.md) to a better understanding of the endpoints
 class ApiService {
-  static const String baseUrl = 'http://127.0.0.1:8080/api';
+  static final String baseUrl = _getBaseUrl();
 
   static final Dio _dio = Dio(BaseOptions(baseUrl: baseUrl));
   static final CookieJar _cookieJar = CookieJar();
   static CookieJar get cookieJar => _cookieJar;
+
+  static String _getBaseUrl() {
+    if (Platform.isAndroid) {
+      return 'http://10.0.2.2:8080/api';  // Android emulator
+    } else if (Platform.isWindows) {
+      return 'http://127.0.0.1:8080/api';
+    }  else {
+      return 'http://127.0.0.1:8080/api';  //Default route
+    }
+  }
 
   static void init() {
     _dio.interceptors.add(CookieManager(_cookieJar));
@@ -36,7 +47,6 @@ class ApiService {
       ) async {
     final response = await _dio.get('/$endpoint');
 
-    print(response.statusCode); //TODO Remove this after testing is completed
     if (response.statusCode == 200) {
       final List jsonList = response.data;
       return jsonList.map((jsonItem) => fromJson(jsonItem)).toList();

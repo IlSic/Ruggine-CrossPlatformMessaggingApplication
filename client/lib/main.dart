@@ -1,3 +1,11 @@
+// Ruggine by G60
+
+/*
+ Main entrypoint for Ruggine Online Chat application.
+ See documentation for a better understanding.
+ Front-end code written by Davide Reverberi
+*/
+
 import 'package:client/services/api.dart';
 import 'package:client/services/webSocket.dart';
 import 'package:client/view/loginViewModel.dart';

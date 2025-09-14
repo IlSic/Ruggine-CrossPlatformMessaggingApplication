@@ -182,8 +182,8 @@ class ChatRepository extends ChangeNotifier{
   // --- UTILS ---
 
   /// Find all the users that belongs to a specific chat (given chat Id)
-  List<User> getUsersForChat(String chatId) {
-    // supponendo che ApiService abbia metodo per utenti per chat
-    return _users.where((u) => /* //TODO logica per verificare se u è in chatId */ true).toList();
+  List<User>? getUsersForChat(String chatId) {
+    // NOT IMPLEMENTED YET
+    return null;
   }
 }

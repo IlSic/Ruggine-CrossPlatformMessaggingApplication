@@ -1,6 +1,7 @@
 // Ruggine by G60
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -17,9 +18,19 @@ typedef OnMessageCallback = void Function(int chatId, Message message);
 class WebSocketService {
 
   // WebSocket features
-  final String socketUrl = 'ws://127.0.0.1:8080/ws';
+  final String socketUrl = _getSocketUrl();
   late final WebSocketChannel _channel;
   late OnMessageCallback onMessage;
+
+  static String _getSocketUrl() {
+    if (Platform.isAndroid) {
+      return 'ws://10.0.2.2:8080/ws';  //Android emulator
+    } else if (Platform.isWindows) {
+      return 'ws://127.0.0.1:8080/ws';  // Windows
+    } else {
+      return 'ws://localhost:8080/ws'; //Default
+    }
+  }
 
   bool _isConnected = false;
 
@@ -31,10 +42,12 @@ class WebSocketService {
 
     final uri = Uri.parse(socketUrl);
 
+    final uriForCookies = Platform.isAndroid
+        ? Uri.parse('http://10.0.2.2:8080')
+        : Uri.parse('http://127.0.0.1:8080');
+
     // Getting the session cookies from ApiService and listen for new updates
-    final cookies = await ApiService.cookieJar.loadForRequest(
-      Uri.parse('http://127.0.0.1:8080'),
-    );
+    final cookies = await ApiService.cookieJar.loadForRequest(uriForCookies);
 
     // Creation of the header using the authentication cookie
     final cookieHeader = cookies.map((c) => '${c.name}=${c.value}').join('; ');
@@ -52,7 +65,6 @@ class WebSocketService {
     // When a message is received, we parse the new message into a Message entity.
     _channel.stream.listen(
           (data) {
-        print('Received message: $data'); // TODO: Rimuovi log in produzione
 
         try {
           final decoded = jsonDecode(data);

@@ -12,7 +12,7 @@ class ChatViewModel extends ChangeNotifier {
   ChatViewModel(this.model, this.chat) {
     loadMessages(); // Load messages when starting the screen
     model.updateOpenChatId(chat.id);
-    model.addListener(_onMessagesUpdated); //TODO per websocket
+    model.addListener(_onMessagesUpdated);
   }
 
   List<Message> _messages = [];

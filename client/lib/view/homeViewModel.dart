@@ -1,3 +1,5 @@
+// Ruggine by G60
+
 import 'package:client/repository/chatRepository.dart';
 import 'package:client/view/chatViewModel.dart';
 import 'package:client/view/newChatViewModel.dart';
@@ -40,11 +42,13 @@ class HomeViewModel extends ChangeNotifier {
 
     await _repo.loadChatsForUser(); // load chats
     _chats = List<Chat>.from(_repo.chats);
+    _lastMessages.clear();
 
     // For each of the chats, load the last message and save it in _lastMessages data structure
     for (var chat in _chats) {
       if (chat.lastMessage != null) {
         _lastMessages[chat.id] = chat.lastMessage!;
+        //_lastMessages.putIfAbsent(chat.id, () => chat.lastMessage!);
       }
     }
     await _repo.connectToAllChats(); // Connect to the global websocket of each chat to get new updates (messages)
@@ -67,7 +71,6 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> declineInvitation(Invitation invitation) async {
     await _repo.declineInvitation(invitation.id);
     _invitations.removeWhere((inv) => inv.id == invitation.id);
-
     notifyListeners();
   }
 
@@ -82,7 +85,7 @@ class HomeViewModel extends ChangeNotifier {
         final last = messages.last;
         final currentLast = _lastMessages[chat.id];
 
-        // If the logger user sent the message, then we don't have to show it as "unread"
+        // If the logged user sent the message, then we don't have to show it as "unread"
         if (_repo.loggedUsername == last.senderUsername) continue;
 
         // If a new message arrives, save it as "unread"
@@ -119,6 +122,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  // Function to format the time
   String _formatTime(DateTime dateTime) {
     final now = DateTime.now();
     if (now.difference(dateTime).inDays == 0) {

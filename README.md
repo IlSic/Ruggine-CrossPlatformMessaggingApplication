@@ -88,9 +88,9 @@ Once the app is running, users can interact with **Ruggine Online Chat** through
 - Invite users to existing chats  
 
 ## 🛠 Architectural Overview
+For a better understaing of the architecture of the system, more details can be found in the presentation located in the docs folder of the repo.
 
 ## Frontend – Flutter (Android & Windows)
-
 
 The client is developed using **Flutter**, structured with the **MVVM (Model-View-ViewModel)** architectural pattern to ensure modularity and testability.
 
@@ -128,7 +128,7 @@ Main technologies and responsibilities:
 
 ## 📷 Screenshots
 
-> Below are two example screenshots showcasing the main views of the application:
+> Below are two example screenshots showcasing the main views of the application. More screenshots in /doc/screenshots
 
 - **Home Screen** – clean design, user-friendly interaction  
 

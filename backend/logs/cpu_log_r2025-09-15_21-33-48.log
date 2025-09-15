@@ -1,0 +1,42 @@
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_7) usage: 23.93%
+[2025-09-15 21:25:24] INFO  [backend::logger] avg CPU usage 41.88%
+[2025-09-15 21:25:32] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/9/messages/10 HTTP/1.1" 200 347 "-" "Dart/3.9 (dart:io)" 0.000974
+[2025-09-15 21:25:32] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000503
+[2025-09-15 21:25:32] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000488
+[2025-09-15 21:25:32] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 947 "-" "Dart/3.9 (dart:io)" 0.001734
+[2025-09-15 21:25:33] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/13/messages/10 HTTP/1.1" 200 270 "-" "Dart/3.9 (dart:io)" 0.000943
+[2025-09-15 21:25:34] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000521
+[2025-09-15 21:25:34] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000469
+[2025-09-15 21:25:34] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 947 "-" "Dart/3.9 (dart:io)" 0.001495
+[2025-09-15 21:25:40] INFO  [actix_web::middleware::logger] 127.0.0.1 "DELETE /api/invites/31 HTTP/1.1" 204 0 "-" "Dart/3.9 (dart:io)" 0.006184
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_0) usage: 22.86%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_1) usage: 25.37%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_2) usage: 63.71%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_3) usage: 10.98%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_4) usage: 34.00%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_5) usage: 40.35%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_6) usage: 19.41%
+[2025-09-15 21:27:24] INFO  [backend::logger] CPU_7) usage: 33.71%
+[2025-09-15 21:27:24] INFO  [backend::logger] avg CPU usage 31.30%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_0) usage: 18.05%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_1) usage: 1.49%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_2) usage: 70.20%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_3) usage: 3.09%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_4) usage: 22.53%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_5) usage: 57.82%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_6) usage: 16.69%
+[2025-09-15 21:29:24] INFO  [backend::logger] CPU_7) usage: 9.07%
+[2025-09-15 21:29:24] INFO  [backend::logger] avg CPU usage 24.87%
+[2025-09-15 21:30:30] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/users HTTP/1.1" 200 937 "-" "Dart/3.9 (dart:io)" 6.689261
+[2025-09-15 21:30:31] INFO  [actix_server::server] SIGINT received; starting forced shutdown
+[2025-09-15 21:30:31] INFO  [actix_server::accept] accept thread stopped
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] force shutdown worker, closing 1 connections
+[2025-09-15 21:30:31] INFO  [actix_server::worker] shutting down idle worker
+[2025-09-15 21:30:31] INFO  [actix_server::worker] force shutdown worker, closing 1 connections
+[2025-09-15 21:30:31] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /ws HTTP/1.1" 101 704 "-" "Dart/3.9 (dart:io)" 648.472337
+[2025-09-15 21:30:31] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /ws HTTP/1.1" 101 704 "-" "Dart/3.9 (dart:io)" 637.439344

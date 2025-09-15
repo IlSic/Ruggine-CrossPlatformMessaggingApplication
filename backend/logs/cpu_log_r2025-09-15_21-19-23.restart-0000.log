@@ -1,0 +1,93 @@
+[2025-09-15 21:19:23] INFO  [backend::logger] Server started
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_0) usage: 32.59%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_1) usage: 2.83%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_2) usage: 70.18%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_3) usage: 0.00%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_4) usage: 42.19%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_5) usage: 2.20%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_6) usage: 13.44%
+[2025-09-15 21:19:24] INFO  [backend::logger] CPU_7) usage: 100.00%
+[2025-09-15 21:19:24] INFO  [backend::logger] avg CPU usage 32.93%
+[2025-09-15 21:19:37] INFO  [actix_web::middleware::logger] 127.0.0.1 "POST /api/auth/login HTTP/1.1" 401 18 "-" "Dart/3.9 (dart:io)" 0.004443
+[2025-09-15 21:19:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "POST /api/auth/login HTTP/1.1" 200 0 "-" "Dart/3.9 (dart:io)" 0.003036
+[2025-09-15 21:19:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000720
+[2025-09-15 21:19:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.001192
+[2025-09-15 21:19:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 975 "-" "Dart/3.9 (dart:io)" 0.002517
+[2025-09-15 21:19:53] INFO  [actix_web::middleware::logger] 127.0.0.1 "POST /api/auth/login HTTP/1.1" 200 0 "-" "Dart/3.9 (dart:io)" 0.018384
+[2025-09-15 21:19:53] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 70 "-" "Dart/3.9 (dart:io)" 0.000848
+[2025-09-15 21:19:53] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 2 "-" "Dart/3.9 (dart:io)" 0.001167
+[2025-09-15 21:19:53] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:19:53] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:19:53] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:19:53] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 1091 "-" "Dart/3.9 (dart:io)" 0.003230
+[2025-09-15 21:21:01] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/messages/10 HTTP/1.1" 200 1087 "-" "Dart/3.9 (dart:io)" 0.002139
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_0) usage: 31.02%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_1) usage: 26.58%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_2) usage: 36.35%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_3) usage: 15.32%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_4) usage: 20.04%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_5) usage: 55.10%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_6) usage: 72.97%
+[2025-09-15 21:21:24] INFO  [backend::logger] CPU_7) usage: 6.16%
+[2025-09-15 21:21:24] INFO  [backend::logger] avg CPU usage 32.94%
+[2025-09-15 21:21:57] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/messages/10 HTTP/1.1" 200 1202 "-" "Dart/3.9 (dart:io)" 0.001328
+[2025-09-15 21:22:25] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/users_to_invite HTTP/1.1" 200 75 "-" "Dart/3.9 (dart:io)" 0.001422
+[2025-09-15 21:22:35] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/users_to_invite HTTP/1.1" 200 75 "-" "Dart/3.9 (dart:io)" 0.001202
+[2025-09-15 21:22:36] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 70 "-" "Dart/3.9 (dart:io)" 0.000499
+[2025-09-15 21:22:36] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 2 "-" "Dart/3.9 (dart:io)" 0.001078
+[2025-09-15 21:22:36] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:36] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:36] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:36] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 1092 "-" "Dart/3.9 (dart:io)" 0.003953
+[2025-09-15 21:22:41] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000585
+[2025-09-15 21:22:41] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000916
+[2025-09-15 21:22:41] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 976 "-" "Dart/3.9 (dart:io)" 0.002022
+[2025-09-15 21:22:46] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/messages/10 HTTP/1.1" 200 1180 "-" "Dart/3.9 (dart:io)" 0.001938
+[2025-09-15 21:22:46] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 70 "-" "Dart/3.9 (dart:io)" 0.000979
+[2025-09-15 21:22:46] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 2 "-" "Dart/3.9 (dart:io)" 0.001339
+[2025-09-15 21:22:46] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:46] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:46] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:22:46] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 1092 "-" "Dart/3.9 (dart:io)" 0.002714
+[2025-09-15 21:23:04] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/13/messages/10 HTTP/1.1" 200 142 "-" "Dart/3.9 (dart:io)" 0.001430
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_0) usage: 24.20%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_1) usage: 12.22%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_2) usage: 34.74%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_3) usage: 39.90%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_4) usage: 77.83%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_5) usage: 11.93%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_6) usage: 21.18%
+[2025-09-15 21:23:24] INFO  [backend::logger] CPU_7) usage: 15.32%
+[2025-09-15 21:23:24] INFO  [backend::logger] avg CPU usage 29.66%
+[2025-09-15 21:24:38] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/1/messages/10 HTTP/1.1" 200 1180 "-" "Dart/3.9 (dart:io)" 0.001663
+[2025-09-15 21:24:38] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000624
+[2025-09-15 21:24:38] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000628
+[2025-09-15 21:24:38] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 963 "-" "Dart/3.9 (dart:io)" 0.001731
+[2025-09-15 21:24:39] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/13/messages/10 HTTP/1.1" 200 270 "-" "Dart/3.9 (dart:io)" 0.000788
+[2025-09-15 21:24:39] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000496
+[2025-09-15 21:24:39] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000449
+[2025-09-15 21:24:39] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 963 "-" "Dart/3.9 (dart:io)" 0.002109
+[2025-09-15 21:24:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 70 "-" "Dart/3.9 (dart:io)" 0.000589
+[2025-09-15 21:24:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 2 "-" "Dart/3.9 (dart:io)" 0.001048
+[2025-09-15 21:24:42] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:24:42] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:24:42] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:24:42] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 1079 "-" "Dart/3.9 (dart:io)" 0.003265
+[2025-09-15 21:24:45] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/9/messages/10 HTTP/1.1" 200 238 "-" "Dart/3.9 (dart:io)" 0.001402
+[2025-09-15 21:25:09] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats/12/messages/10 HTTP/1.1" 200 129 "-" "Dart/3.9 (dart:io)" 0.000991
+[2025-09-15 21:25:11] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 78 "-" "Dart/3.9 (dart:io)" 0.000496
+[2025-09-15 21:25:11] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 384 "-" "Dart/3.9 (dart:io)" 0.000600
+[2025-09-15 21:25:11] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 947 "-" "Dart/3.9 (dart:io)" 0.001519
+[2025-09-15 21:25:17] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/auth/me HTTP/1.1" 200 70 "-" "Dart/3.9 (dart:io)" 0.000782
+[2025-09-15 21:25:18] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/invites HTTP/1.1" 200 2 "-" "Dart/3.9 (dart:io)" 0.000995
+[2025-09-15 21:25:18] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:25:18] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:25:18] ERROR [backend::ops::message_operations] Failed to fetch messages, error: NotFound
+[2025-09-15 21:25:18] INFO  [actix_web::middleware::logger] 127.0.0.1 "GET /api/chats HTTP/1.1" 200 1063 "-" "Dart/3.9 (dart:io)" 0.004982
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_0) usage: 44.65%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_1) usage: 31.27%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_2) usage: 36.75%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_3) usage: 22.65%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_4) usage: 41.54%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_5) usage: 41.61%
+[2025-09-15 21:25:24] INFO  [backend::logger] CPU_6) usage: 92.65%

@@ -30,7 +30,7 @@ use crate::routes::ws::ws_route;
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
 
-    flexi_logger::init();
+    //flexi_logger::init();
 
     tokio::spawn(async {
         start_cpu_logger().await;
@@ -44,7 +44,7 @@ async fn main() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
-            .wrap(Logger::new(r#"%a "%r" %s %b "%{Referer}i" "%{User-Agent}i" %T"#))
+            .wrap(Logger::default())
             .wrap(SessionMiddleware::new(
                 CookieSessionStore::default(),
                 secret_key.clone()

@@ -3,6 +3,7 @@ use crate::chat_server::{ChatMessage, ChatServer, RegisterUser};
 use actix_web_actors::ws;
 use actix_web_actors::ws::{Message, ProtocolError};
 use crate::dto::messages::{IncomingMessage};
+use log::error;
 
 pub struct UserSession {
     pub user_id: i32,
@@ -13,7 +14,6 @@ impl Actor for UserSession {
     type Context = ws::WebsocketContext<Self>;
 
     fn started(&mut self, ctx: &mut Self::Context) {
-        println!("started");
         let recipient = ctx.address().recipient();
         self.server.do_send(RegisterUser {
             user_id: self.user_id,
@@ -38,7 +38,6 @@ impl StreamHandler<Result<ws::Message, ws::ProtocolError>> for UserSession {
         match item {
             Ok(ws::Message::Text(text)) => {
                 if let Ok(parsed) = serde_json::from_str::<IncomingMessage>(&text) {
-                    println!("{:?}", parsed);
                     let created_at = chrono::Utc::now().naive_utc();
                     let msg = ChatMessage {
                         id_chat: parsed.chat_id,
@@ -51,7 +50,7 @@ impl StreamHandler<Result<ws::Message, ws::ProtocolError>> for UserSession {
                         Ok(_) => {
                         },
                         Err(e) => {
-                            eprintln!("Errore nell'invio al server {:?}", e);
+                            error!("Errore nell'invio al server {:?}", e);
                         }
                     }
                 }

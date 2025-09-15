@@ -2,7 +2,7 @@ use actix::{Actor, ActorContext, Addr, AsyncContext, Handler, StreamHandler};
 use crate::chat_server::{ChatMessage, ChatServer, RegisterUser};
 use actix_web_actors::ws;
 use actix_web_actors::ws::{Message, ProtocolError};
-use crate::dto::messages::{IncomingMessage, MessageWithUsername};
+use crate::dto::messages::{IncomingMessage};
 
 pub struct UserSession {
     pub user_id: i32,
@@ -48,8 +48,7 @@ impl StreamHandler<Result<ws::Message, ws::ProtocolError>> for UserSession {
                         username: String::new(), // placeholder
                     };
                     match self.server.try_send(msg){
-                        Ok(res) => {
-                            println!("{:?}", res);
+                        Ok(_) => {
                         },
                         Err(e) => {
                             eprintln!("Errore nell'invio al server {:?}", e);

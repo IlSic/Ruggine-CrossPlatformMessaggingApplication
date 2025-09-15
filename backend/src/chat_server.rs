@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use actix::prelude::*;
 use actix_web::web;
-use serde::Serialize;
 use crate::db::DbPool;
 use crate::ops::chat_operations::get_chat_members;
 use actix_rt;
@@ -9,7 +8,6 @@ pub(crate) use crate::dto::messages::{ChatMessage, RegisterUser};
 use crate::models::NewMessage;
 use crate::ops::message_operations::send_message;
 use chrono::prelude::*;
-use chrono_tz::Europe::Rome;
 use crate::ops::user_operations::get_user_by_id;
 
 #[derive(Clone)]
@@ -45,7 +43,7 @@ impl Handler<ChatMessage> for ChatServer {
     type Result = ();
 
     fn handle(&mut self, msg: ChatMessage, _: &mut Self::Context) -> Self::Result {
-        // Estrai solo i dati necessari, evitando passaggi di struct pesanti
+        
         let pool = self.pool.clone();
         let users_map = self.users.clone();
 
@@ -58,8 +56,6 @@ impl Handler<ChatMessage> for ChatServer {
         actix_rt::spawn(async move {
 
             // Primo blocco: salva il messaggio nel DB
-            eprintln!("[ChatServer] Inizio send_message");
-
             let send_result = web::block({
                 let pool = pool.clone();
                 let text = text.clone();
@@ -82,9 +78,7 @@ impl Handler<ChatMessage> for ChatServer {
             }).await;
 
             match send_result {
-                Ok(Ok(_)) => {
-                    eprintln!("[ChatServer] send_message riuscita");
-                }
+                Ok(Ok(_)) => {}
                 Ok(Err(e)) => {
                     eprintln!("[ChatServer] Errore send_message: {:?}", e);
                 }
@@ -94,8 +88,6 @@ impl Handler<ChatMessage> for ChatServer {
             }
 
             // Secondo blocco: recupera i membri della chat
-            eprintln!("[ChatServer] Inizio get_chat_members");
-
             let members_result = web::block({
                 let pool = pool.clone();
                 move || {
@@ -105,16 +97,12 @@ impl Handler<ChatMessage> for ChatServer {
                             Box::new(e.to_string()),
                         )
                     })?;
-                    println!("eccomi prima della query");
                     get_chat_members(&mut conn, id_chat)
                 }
             }).await;
 
-            println!("eccomi dopo della query");
-
             match members_result {
                 Ok(Ok(users)) => {
-                    eprintln!("[ChatServer] get_chat_members riuscita: {} utenti", users.len());
                     let user_result = web::block({
                         let pool = pool.clone();
                         move || {
@@ -124,7 +112,6 @@ impl Handler<ChatMessage> for ChatServer {
                                     Box::new(e.to_string()),
                                 )
                             })?;
-                            println!("eccomi prima della query");
                             get_user_by_id(&mut conn, id_sender)
                         }
                     }).await;
@@ -167,7 +154,6 @@ impl Handler<ChatMessage> for ChatServer {
 
         });
 
-        // Niente da restituire
     }
 
 

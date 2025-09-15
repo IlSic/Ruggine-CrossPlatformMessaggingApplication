@@ -1,0 +1,30 @@
+[package]
+name = "backend"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+actix-web = "4"
+actix-session = { version = "0.7", features = ["cookie-session"] }
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1"
+diesel = { version = "2.2.12", features = ["sqlite", "chrono", "r2d2"] }
+chrono = { version = "0.4", features = ["serde", "clock"] }
+chrono-tz = "0.10.4"
+dotenv = "0.15"
+libsqlite3-sys = { version = "0.35", features = ["bundled"] }
+r2d2 = "0.8.10"
+r2d2_sqlite = "0.31.0"
+env_logger = "0.11.8"
+tokio = { version = "1", features = ["full"] }
+simplelog = "0.12"
+log = "0.4.27"
+thiserror = "2.0.16"
+futures-util = "0.3.31"
+argon2 = "0.5.3"
+hex = "0.4.3"
+actix = "0.13.5"
+actix-web-actors = "4.3.1+deprecated"
+actix-rt = "2.10.0"
+sysinfo = "0.37.0"
+flexi_logger = "0.28"  # handles log rotation cross-platform

@@ -175,10 +175,24 @@ class NewChatPage extends StatelessWidget {
                               if (context.mounted) {
                                 Navigator.pop(context);
                               }
-                            } catch (e) { // Generic error
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text("Error: ${e.toString()}")),
-                              );
+                            } catch (e) {
+                              if (context.mounted) {
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return AlertDialog(
+                                      title: const Text("Failed to Create Chat"),
+                                      content: const Text("It was not possible to create the chat. Please try again."),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(),
+                                          child: const Text("OK"),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              }
                             }
                           },
                           style: ElevatedButton.styleFrom(

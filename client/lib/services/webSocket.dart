@@ -100,7 +100,6 @@ class WebSocketService {
       'text': text,
     });
 
-    print('Sending message: $message');
     _channel.sink.add(message);
   }
 

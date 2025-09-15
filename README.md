@@ -55,7 +55,7 @@ Run the application:
 
 Once the app is running, users can interact with **Ruggine Online Chat** through several intuitive screens.
 
-### 🔐 Login Screen
+### Login Screen
 
 - Enter your credentials to access the system.
 - If you don't have an account, registration is typically handled externally or via admin setup.

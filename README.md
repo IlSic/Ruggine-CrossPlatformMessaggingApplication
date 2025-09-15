@@ -55,31 +55,31 @@ Run the application:
 
 Once the app is running, users can interact with **Ruggine Online Chat** through several intuitive screens.
 
-### 🔐 Login Screen
+### Login Screen
 
 - Enter your credentials to access the system.
 - If you don't have an account, registration is typically handled externally or via admin setup.
 
-### 🏠 Home Screen
+### Home Screen
 
 - View **open chats** and **incoming chat invitations**
 - Accept or decline chat invitations
 - Tap on a chat to open the conversation
 
-### ➕ New Chat Screen
+### New Chat Screen
 
 - Create a new chat
 - Specify the chat name
 - Invite one or more users by their names
 
-### 💬 Chat Screen
+### Chat Screen
 
 - See the full message history of the selected chat
 - Messages are received and displayed **in real time** via WebSocket
 - Send new messages instantly
 - Invite additional participants to the chat
 
-### ✅ Available User Actions
+### Available User Actions
 
 - Create new chats  
 - View and manage chat invitations  

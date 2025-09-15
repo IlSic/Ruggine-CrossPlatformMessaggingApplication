@@ -1,36 +1,53 @@
-use std::collections::HashSet;
 use diesel::prelude::*;
 use diesel::result::Error;
-use crate::schema::{chats, invites, users};   // ✅ schema import
-use crate::models::{Chat, Invite, NewChat, User};    // ✅ model import
-
+use log::{error, warn};
+use crate::schema::{chats, invites, users};
+use crate::models::{Chat, NewChat, User};
 pub fn get_eligible_users_for_chat(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<User>> {
 
     let all_users: Vec<User> = users::table.load(conn)?;
 
-    let creator_id = chats::table
+    let creator_id_result = chats::table
         .filter(chats::id.eq(chat_id))
         .select(chats::creator)
-        .first::<Option<i32>>(conn)?;
+        .first::<Option<i32>>(conn);
 
-    let mut in_chat= invites::table
+    let creator_id = match creator_id_result {
+        Ok(Some(id)) => id,
+        Ok(None) => {
+            error!("Creator id is None");
+            return Err(Error::NotFound);
+        }
+        Err(e) => {
+            error!("Failed to fetch creator id, error: {:?}", e);
+            return Err(e);
+        }
+    };
+
+    let mut in_chat: Vec<i32> = match invites::table
         .filter(invites::id_chat.eq(chat_id))
         .filter(invites::pending.eq(false))
         .select(invites::receiver)
-        .load::<Option<i32>>(conn)?;
+        .load::<Option<i32>>(conn){
+        Ok(rows) => rows.into_iter().flatten().collect::<Vec<i32>>(),
+        Err(e) => return Err(e)
+    };
 
     in_chat.insert(0,creator_id);
 
-    let pending = invites::table
+    let pending: Vec<i32> = match invites::table
         .filter(invites::id_chat.eq(chat_id))
         .filter(invites::pending.eq(true))
         .select(invites::receiver)
-        .load::<Option<i32>>(conn)?;
-
-
+        .load::<Option<i32>>(conn)
+    {
+        Ok(rows) => rows.into_iter().flatten().collect::<Vec<i32>>(),
+        Err(e) => return Err(e),
+    };
+    
     let eligible: Vec<User> = all_users
         .into_iter()
-        .filter(|u| !in_chat.contains(&u.id) && !pending.contains(&u.id))
+        .filter(|u| !in_chat.contains(&u.id.unwrap()) && !pending.contains(&u.id.unwrap()))
         .collect();
 
     Ok(eligible)
@@ -69,17 +86,15 @@ pub fn get_chats_for_user(conn: &mut SqliteConnection, user_id_val: i32) -> Quer
 
 fn is_chat_unique(conn: &mut SqliteConnection, title: String) -> bool {
 
-    // Try to find a chat with the same title
     let existing_chat =
         chats::table
             .filter(chats::name.eq(title))
             .first::<Chat>(conn);
 
-    // If `NotFound`, it means the chat does not exist → unique
     match existing_chat {
-        Ok(_) => false,   // A chat with this title already exists
-        Err(diesel::result::Error::NotFound) => true, // Unique
-        Err(_) => false,  // In case of unexpected error, treat as not unique
+        Ok(_) => false,
+        Err(Error::NotFound) => true,
+        Err(_) => false,
     }
 }
 
@@ -105,17 +120,18 @@ pub fn create_private_chat(conn: &mut SqliteConnection, title: String, creator_i
 
 pub fn get_chat_members(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<User>> {
 
-    // Partecipanti: quelli invitati che hanno accettato
-    let mut participants: Vec<User> = users::table
+    let mut participants: Vec<User> = match users::table
         .inner_join(invites::table.on(invites::receiver.eq(users::id)))
         .filter(invites::id_chat.eq(chat_id))
         .filter(invites::pending.eq(false))
         .select(users::all_columns)
-        .load(conn)?;
-
-    // Aggiungi anche il creatore (una sola riga, assumiamo)
-    if let Some(creator) = get_chat_creator(conn, chat_id)? {
-        participants.push(creator);
+        .load(conn){
+            Ok(rows) => rows,
+            Err(e) => return Err(e)
+    };
+    match get_chat_creator(conn, chat_id) {
+        Ok(creator) => participants.push(creator),
+        Err(e) => return Err(e)
     }
 
     Ok(participants)
@@ -123,15 +139,14 @@ pub fn get_chat_members(conn: &mut SqliteConnection, chat_id: i32) -> QueryResul
 
 
 
-pub fn get_chat_creator(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Option<User>> {
+pub fn get_chat_creator(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<User> {
 
-    // Supponiamo che la tabella `chats` abbia `id` e `creator_id`
     users::table
         .inner_join(chats::table.on(chats::creator.eq(users::id)))
         .filter(chats::id.eq(chat_id))
         .select(users::all_columns)
         .first::<User>(conn)
-        .optional()
+
 }
 
 
@@ -145,11 +160,4 @@ pub fn get_chat_by_id(conn: &mut SqliteConnection, id: i32) -> QueryResult<Chat>
     chats::table
         .filter(chats::id.eq(id))
         .first(conn)
-}
-
-pub fn delete_chat(){
-    todo!()
-}
-pub fn update_chat(){
-    todo!()
 }

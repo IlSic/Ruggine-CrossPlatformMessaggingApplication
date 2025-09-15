@@ -29,16 +29,13 @@ use crate::routes::ws::ws_route;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+
+    flexi_logger::init();
+
     tokio::spawn(async {
         start_cpu_logger().await;
     });
 
-/*
-    env_logger::Builder::new()
-        .filter_level(LevelFilter::Debug)
-        .init();
-*/
-    // DB connection
     let pool = create_pool();
 
     let secret_key = Key::generate(); // chiave segreta temporanea
@@ -47,7 +44,7 @@ async fn main() -> std::io::Result<()> {
 
     HttpServer::new(move || {
         App::new()
-            .wrap(Logger::default())
+            .wrap(Logger::new(r#"%a "%r" %s %b "%{Referer}i" "%{User-Agent}i" %T"#))
             .wrap(SessionMiddleware::new(
                 CookieSessionStore::default(),
                 secret_key.clone()

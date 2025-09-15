@@ -21,12 +21,12 @@ pub async fn start_cpu_logger() {
             &record.args()
         )
     };
-    // Inizializza logger su file
-    flexi_logger::Logger::try_with_env_or_str("info")
+   
+    Logger::try_with_env_or_str("info")
         .unwrap()
         .format(format)
         .log_to_file(
-            flexi_logger::FileSpec::default()
+            FileSpec::default()
                 .directory("logs")          // logs/ directory
                 .basename("cpu_log")        // file prefix
                 .suffix("log"),             // file extension
@@ -37,24 +37,12 @@ pub async fn start_cpu_logger() {
             flexi_logger::Cleanup::KeepLogFiles(5),    // keep last 5
         ).start().unwrap();
 
-    info!("Server started 🚀");
+    info!("Server started");
 
     let mut sys = System::new_all();
 
     loop {
         sys.refresh_all();
-
-        /*
-        let networks = Networks::new_with_refreshed_list();
-        println!("=> networks:");
-        for (interface_name, data) in &networks {
-            println!(
-                "{interface_name}: {} B (down) / {} B (up)",
-                data.total_received(),
-                data.total_transmitted(),
-            );
-        }
-         */
         sys.refresh_cpu_usage(); // Refreshing CPU usage.
 
         let mut n = 0;

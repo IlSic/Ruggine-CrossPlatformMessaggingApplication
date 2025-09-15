@@ -1,39 +1,28 @@
 use std::collections::HashSet;
 use diesel::prelude::*;
-use diesel::sql_query;
+use log::{error, warn};
 use crate::dto::messages::MessageWithUsername;
 use crate::models::{Message, NewMessage};
-use crate::schema::chats::id;
 use crate::schema::{messages, users};
 
 pub fn send_message(conn: &mut SqliteConnection, new_message: NewMessage) -> QueryResult<usize> {
-    use crate::schema::messages::dsl::*;
-
-    // Step 1: Insert new message
-    diesel::insert_into(messages)
+    
+    diesel::insert_into(messages::table)
         .values(&new_message)
         .execute(conn)
 }
 
-// pub fn get_messages_from_chat(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<Message>> {
-//     messages::table
-//         .filter(messages::id_chat.eq(chat_id))
-//         .load::<Message>(conn)
-// }
-// pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) -> QueryResult<Vec<Message>> {
-//     messages::table
-//         .filter(messages::id_chat.eq(chat_id))
-//         .order(messages::created_at.desc())
-//         .limit(x)
-//         .load::<Message>(conn)
-// }
-
 pub fn get_messages_from_chat(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<Vec<MessageWithUsername>> {
-    let result = messages::table
+    let result = match messages::table
         .inner_join(users::table.on(messages::sender.eq(users::id)))
         .filter(messages::id_chat.eq(chat_id))
         .select((Message::as_select(), users::username))
-        .load::<(Message, String)>(conn)?;
+        .load::<(Message, String)>(conn){
+            Ok(messages) => messages,
+            Err(e) => { 
+                error!("Failed to fetch messages, error: {:?}", e);
+                return Err(e) }
+    };
 
     let messages_with_username = result.into_iter().map(|(msg, username)| {
         MessageWithUsername {
@@ -45,18 +34,22 @@ pub fn get_messages_from_chat(conn: &mut SqliteConnection, chat_id: i32) -> Quer
             username,
         }
     }).collect();
-
     Ok(messages_with_username)
 
 }
 pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) -> QueryResult<Vec<MessageWithUsername>> {
-    let result = messages::table
+    let result = match messages::table
         .inner_join(users::table.on(messages::sender.eq(users::id)))
         .filter(messages::id_chat.eq(chat_id))
         .order(messages::created_at.desc())
         .limit(x)
         .select((Message::as_select(), users::username))
-        .load::<(Message, String)>(conn)?;
+        .load::<(Message, String)>(conn){
+            Ok(messages) => messages,
+            Err(e) => {
+                error!("Failed to fetch messages, error: {:?}", e);
+                return Err(e) }
+    };
 
     let messages_with_username = result.into_iter().map(|(msg, username)| {
         MessageWithUsername {
@@ -74,13 +67,18 @@ pub fn get_last_x_messages(conn: &mut SqliteConnection, chat_id: i32, x: i64) ->
 }
 
 pub fn get_last_message(conn: &mut SqliteConnection, chat_id: i32) -> QueryResult<MessageWithUsername> {
-    let result: (Message, String) = messages::table
+    let result: (Message, String) = match messages::table
         .inner_join(users::table.on(messages::sender.eq(users::id)))
         .filter(messages::id_chat.eq(chat_id))
         .order(messages::created_at.desc())
         .limit(1)
         .select((Message::as_select(), users::username))
-        .first(conn)?;
+        .first(conn){
+            Ok(messages_and_usernames) => messages_and_usernames,
+            Err(e) => {
+                error!("Failed to fetch messages, error: {:?}", e);
+                return Err(e) }
+    };
 
     let message_with_username = MessageWithUsername{
         id: result.0.id,
@@ -104,10 +102,4 @@ pub fn merge_messages(old: Vec<Message>, new: Vec<Message>) -> Vec<Message> {
     merged.sort_by_key(|m| m.created_at);
 
     merged
-}
-pub fn delete_message(){
-    todo!()
-}
-pub fn update_message(){
-    todo!()
 }
